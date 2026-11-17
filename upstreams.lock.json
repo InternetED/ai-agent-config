@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-10",
+  "updatedAt": "2026-11-17",
   "sources": {
     "mattpocock-skills": {
       "repository": "https://github.com/mattpocock/skills.git",
-      "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
       "paths": [
         "skills/*/*"
       ],
@@ -97,7 +97,7 @@
     },
     "compound-engineering-plugin": {
       "repository": "https://github.com/everyinc/compound-engineering-plugin.git",
-      "commit": "dd9b7921c9c80498eba84994ff1b8e1e81dbc1db",
+      "commit": "a3d6a8ee41a404b74391ee278423b52890b8920d",
       "paths": [
         "skills/ce-commit"
       ],

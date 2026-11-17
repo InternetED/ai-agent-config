@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Refresh automatic upstream sources on 2026-11-17. Clarify software-factory tasks versus CI workflow/job names, and require explore tasks to verify ticket claims, leave findings, and never push. Preserve all 49 Skills, local overlays, manual imports, and installed client copies.
 - Document a Traditional Chinese scenario-based guide for all 49 Skills, including invocation examples, architecture-survey versus module-design boundaries, explicitly invoked Skills, and the current limits of `ask-matt` routing.
 - Refresh the automatic Matt Pocock and Compound Engineering upstream pins, preserve local Skills and overlays, and import the explicitly invoked `software-factory` Skill with a thin routing-description overlay. The library now contains 49 Skills; manual imports and installed client copies remain unchanged.
 
