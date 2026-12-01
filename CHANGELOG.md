@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Refresh all six registered upstream pins on 2026-12-01. Import `perfect-docs`; absorb the `chief-of-staff` delegate-and-remember rewrite, domain-modeling ADR/glossary guidance, the GitHub wayfinder frontier query, and the `agent-browser` stub update. Reconcile `ce-commit` (message on stdin), `to-tickets` (optional parent title), and `chief-of-staff` routing overlays; keep the local no-auto-commit policy in `implement` over upstream's commit-before-review. The library now contains 50 Skills; installed client copies remain unchanged.
 - Refresh the Compound Engineering upstream pin on 2026-11-19; Matt Pocock remains at its existing revision. No effective Skill or license content changes after overlays; preserve all 49 Skills and leave manual imports and installed client copies unchanged.
 - Refresh automatic upstream sources on 2026-11-17. Clarify software-factory tasks versus CI workflow/job names, and require explore tasks to verify ticket claims, leave findings, and never push. Preserve all 49 Skills, local overlays, manual imports, and installed client copies.
 - Document a Traditional Chinese scenario-based guide for all 49 Skills, including invocation examples, architecture-survey versus module-design boundaries, explicitly invoked Skills, and the current limits of `ask-matt` routing.

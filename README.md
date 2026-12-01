@@ -42,7 +42,7 @@ never credentials.
 ## Skills 使用指南
 
 **不用記住所有 skill。先說清楚目標、目前的未知，以及這次要交付什麼。**
-下列指南依本庫目前 49 個 skills 整理；名稱連結指向各自的完整使用規則。
+下列指南依本庫目前 50 個 skills 整理；名稱連結指向各自的完整使用規則。
 Skills 可以組合：`implement` 管單一任務交付，過程可搭配 `tdd`、
 `code-review` 與驗證，不代表每次都要手動依序呼叫。
 
@@ -65,8 +65,8 @@ flowchart TD
 - **需求已收斂的大型功能**：`to-spec` 整理規格 → `to-tickets` 將已接受的規格拆成垂直切片 →
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
-  不是完整的 49 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
-  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`。
+  不是完整的 50 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
+  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
 ### 怎麼提出請求
@@ -172,7 +172,7 @@ flowchart TD
 | Skill | 使用場景與呼叫範例 | 邊界 |
 | --- | --- | --- |
 | [software-factory](Skills/software-factory/SKILL.md) | 「用 software-factory，設計從 GitHub issue 到代理實作、審查與人工核准的系統。」 | 設計軟體工廠的任務與服務，不代表已建置、部署或實作個別 ticket |
-| [chief-of-staff](Skills/chief-of-staff/SKILL.md) | 「用 chief-of-staff，在這個長 session 協調遷移的調查、實作與驗證。」 | 現在協調子代理工作，不是跨 session 常駐背景服務 |
+| [chief-of-staff](Skills/chief-of-staff/SKILL.md) | 「用 chief-of-staff，把遷移的調查與實作委派給子代理，並將所學寫進有日期的 wiki。」 | 委派工作並留下跨 session 的 wiki 紀錄，不是常駐背景服務 |
 | [loop-me](Skills/loop-me/SKILL.md) | 「用 loop-me，把每週依賴更新整理成 workflows 規格。」 | 定義週期性活動，不是一次性功能，也不設定排程或執行流程 |
 | [retro](Skills/retro/SKILL.md) | 「用 retro，回顧這次任務，找出應編碼成檢查或規則的教訓。」 | 改善代理工作環境，不是審查程式碼 diff |
 | [show-me](Skills/show-me/SKILL.md) | 「用 show-me，畫出 upstream、overlay 與安裝副本的關係。」 | 視覺解釋，不是產品 UI 實作、應用原型或瀏覽器操作 |
@@ -183,6 +183,7 @@ flowchart TD
 
 | Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
 | --- | --- | --- |
+| [perfect-docs](Skills/perfect-docs/SKILL.md) | 撰寫、重整或稽核函式庫的文件網站，對照 Learn／Guides／Reference 的目標狀態 | 不是單篇文章寫作，也不是代理指令文件（用 `writing-for-agents`） |
 | [teach](Skills/teach/SKILL.md) | 透過任務、教材與學習紀錄做跨 session 教學 | 不是一次性問答或代做產品 ticket |
 | [scaffold-exercises](Skills/scaffold-exercises/SKILL.md) | 建立符合 lint 的課程／練習目錄與變體骨架 | 不完成教材內容或練習解答 |
 | [writing-fragments](Skills/writing-fragments/SKILL.md) | 想法還在探索，訪談並累積原始寫作素材 | 不急著定結構或完成文章 |
@@ -195,13 +196,13 @@ flowchart TD
 - `Config/mcp.servers.json` contains vendor-neutral MCP definitions.
 - `Scripts/sync.mjs` validates, generates, and installs both client formats.
 
-The package includes 49 Skills: engineering workflows migrated from the former
+The package includes 50 Skills: engineering workflows migrated from the former
 `ed-engineering` plugin, package management, Vercel discovery/browser automation,
 Anthropic visual-design guidance, and HumanLayer's `show-me` visual explanations,
 plus optional RTK integration guidance.
 It does not use a Codex plugin manifest or plugin installation lifecycle.
 
-All 49 Skills have provenance in `upstreams.lock.json`: source repository, exact
+All 50 Skills have provenance in `upstreams.lock.json`: source repository, exact
 upstream directory and commit for imports, or local origin for original Skills.
 Update policy distinguishes automatic refresh, manual reconciliation, and local
 maintenance. `npm run skill-health` enforces complete, unique source coverage.
