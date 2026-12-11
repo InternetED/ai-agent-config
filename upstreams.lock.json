@@ -198,6 +198,19 @@
       "path": "Skills/security-review",
       "updatePolicy": "local"
     },
+    "unity-dev": {
+      "repository": "https://github.com/InternetED/ai-agent-config.git",
+      "path": "Skills/unity-dev",
+      "updatePolicy": "local",
+      "references": [
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/unity",
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/disciplines",
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/workflows/prototype-fast",
+        "https://github.com/CoplayDev/unity-mcp/tree/19b66ecef4ac3a9be22a7a62ea21accb975c39e7/unity-mcp-skill",
+        "https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills/playtest-report"
+      ],
+      "note": "Locally written synthesis of selected ideas from the referenced Skills (Apache-2.0 and MIT); no upstream files are copied. Never overwrite from upstream."
+    },
     "verification-before-completion": {
       "repository": "https://github.com/InternetED/ai-agent-config.git",
       "path": "Skills/verification-before-completion",

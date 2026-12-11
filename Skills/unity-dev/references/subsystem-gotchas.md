@@ -1,0 +1,63 @@
+# Unity subsystem gotchas
+
+Symptom → cause → fix, one subsystem per heading. Read only the heading the change touches. Version-specific lines name their version; check the project's Editor version before applying them.
+
+## Lifecycle, coroutines, async
+
+- **Cross-object wiring is flaky.** All `Awake` calls finish before any `Start`, but order among `Awake`s (or among `Start`s) is undefined. Cache own components in `Awake`, wire to other objects in `Start`.
+- **Handlers run twice / leak.** Subscribe in `OnEnable`, unsubscribe in `OnDisable` — symmetric, every time. Static events and `ScriptableObject` channels outlive scenes and hold dead listeners.
+- **Coroutine stopped unexpectedly.** `SetActive(false)` kills a GameObject's coroutines; `enabled = false` on the component does not. Keep the `Coroutine` handle and stop it in `OnDisable`; restart in `OnEnable`.
+- **`async` keeps running after the object is destroyed.** Pass `destroyCancellationToken`; await each `Awaitable` only once (they are pooled).
+- **Physics jitters.** Read input in `Update`, apply forces and `MovePosition` in `FixedUpdate`; cameras follow in `LateUpdate`.
+
+## Physics
+
+- **No `OnCollisionEnter` on a `CharacterController`.** `Move` reports through `OnControllerColliderHit`; adding a Rigidbody does not change that.
+- **Triggers never fire.** One of the two colliders needs a rigidbody (2D: `Rigidbody2D` with `simulated` on); two static colliders never report. Kinematic-vs-kinematic and kinematic-vs-static report nothing under the default Contact Pairs Mode (2D: `useFullKinematicContacts`).
+- **Ground or line-of-sight ray stops early.** Queries hit triggers by default — pass `QueryTriggerInteraction.Ignore` (2D: `ContactFilter2D.useTriggers = false`). A 2D ray starting inside the player's own collider returns it: mask out the player layer.
+- **Teleport skips collision.** Writing `transform.position` on a dynamic body bypasses the solver; same-frame queries see the old pose until `Physics.SyncTransforms()`.
+- **Fast objects tunnel.** Raise Collision Detection from `Discrete` (`Continuous Speculative` is cheapest broad cover), or cast along the path for bullets.
+- **Concave `MeshCollider` on a moving body** is not allowed; use Convex or compound primitives with one rigidbody on the root.
+- **Unity 6 renames:** `velocity` → `linearVelocity`, `drag` → `linearDamping`, `angularDrag` → `angularDamping` (warnings); `PhysicMaterial` → `PhysicsMaterial` (error).
+
+## Input System
+
+- **No input at all.** Active Input Handling excludes the new system, or the action map was never enabled — only project-wide actions and `PlayerInput`'s default map start enabled.
+- **Gameplay fires under a menu.** Project-wide actions enable every map at startup; disable the ones the current state does not own.
+- **Presses missed or doubled.** Buttons are edges: use `performed` or `WasPressedThisFrame()`, read in `Update`, never in `FixedUpdate`.
+- **`InvalidOperationException` about `UnityEngine.Input`.** Legacy `Input.Get*` code under new-only handling; port it, or set handling to Both while migrating.
+
+## Animator
+
+- **Trigger fires late or sticks.** A trigger stays set until a transition consumes it; `ResetTrigger` when the moment passes, or use a `Bool` for sustained states.
+- **Misspelled parameter does nothing**, silently. Cache `Animator.StringToHash` ids and check them against the controller.
+- **Transition lags.** `Has Exit Time` waits for the clip; turn it off for condition-driven transitions.
+- **Character slides or will not move.** Root motion and scripted movement are both driving it; pick one.
+- **`CrossFade` too slow.** Its duration is normalized; `CrossFadeInFixedTime` takes seconds.
+- **Pooled character restarts its animation.** Deactivation resets the Animator; set `keepAnimatorStateOnDisable` or reset parameters on reuse.
+
+## ScriptableObjects
+
+- **Values changed after leaving Play mode.** Edits to an SO asset in Play mode persist in the Editor. Keep runtime state in `[NonSerialized]` fields and reset it.
+- **The `OnEnable` reset stopped working.** With domain reload disabled (Enter Play Mode Options), loaded SOs are not recreated; reset from `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` too. The same applies to every `static` field.
+- **Shared state surprise.** Two enemies referencing one SO share its values; per-instance state belongs on the MonoBehaviour.
+- **Missing in the build, fine in the Editor.** Nothing in the build references the asset, so it was stripped; reference it, or load it through Addressables.
+- **`CreateInstance` leaks** until `Destroy`ed.
+
+## Addressables and builds
+
+- **Memory climbs across scene loads.** Every `LoadAssetAsync` needs a matching `Release`, every `InstantiateAsync` a `ReleaseInstance`; a memory snapshot shows the leaked bundles.
+- **Stale or missing Addressables content.** Build content explicitly in CI; "Build Addressables on Player Build" left on global settings depends on each machine's Preferences. A leftover `Assets/StreamingAssets/aa` is stale and still ships.
+- **Scene loads in the Editor, missing in the build.** It is not in the Build Profile's own Scene List (a profile with a list ignores the global one).
+- **`MissingMethodException` / `TypeLoadException` only in IL2CPP builds.** Managed stripping removed reflection-only code; add a `link.xml` preserve or lower stripping.
+- **Platform code did not compile in.** A scripted build for a non-active target keeps the active platform's defines; switch platform first or launch batch mode with `-buildTarget`.
+- **Build "succeeded" with errors.** Check `BuildReport.summary.result`, not the return of `BuildPlayer`.
+
+## Save data
+
+- **Version every save from day one** and migrate step by step; the first patch otherwise turns old saves into guesswork.
+- **Persist plain data**, not engine objects, instance IDs, or hierarchy paths — a rename breaks every old save.
+- **Write atomically**: temp file, then replace, keeping a `.bak`; an in-place write corrupts on crash.
+- **Use `Application.persistentDataPath`**; the install folder can be read-only and is replaced by updates.
+- **Serialize locale-invariant** (JSON or `CultureInfo.InvariantCulture`); hand-built text writes comma decimals in some locales.
+- **A client save is player-controlled**; it is never the authority for online or economy state.

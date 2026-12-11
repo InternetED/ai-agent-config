@@ -42,7 +42,7 @@ never credentials.
 ## Skills 使用指南
 
 **不用記住所有 skill。先說清楚目標、目前的未知，以及這次要交付什麼。**
-下列指南依本庫目前 50 個 skills 整理；名稱連結指向各自的完整使用規則。
+下列指南依本庫目前 51 個 skills 整理；名稱連結指向各自的完整使用規則。
 Skills 可以組合：`implement` 管單一任務交付，過程可搭配 `tdd`、
 `code-review` 與驗證，不代表每次都要手動依序呼叫。
 
@@ -65,8 +65,8 @@ flowchart TD
 - **需求已收斂的大型功能**：`to-spec` 整理規格 → `to-tickets` 將已接受的規格拆成垂直切片 →
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
-  不是完整的 50 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
-  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`。
+  不是完整的 51 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
+  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
 ### 怎麼提出請求
@@ -163,6 +163,16 @@ flowchart TD
 | [git-guardrails-claude-code](Skills/git-guardrails-claude-code/SKILL.md) | 用 Claude Code hook 攔截特定危險 Git 命令，包含 push | 不適用其他代理環境，也不取代人工審查 |
 | [migrate-to-shoehorn](Skills/migrate-to-shoehorn/SKILL.md) | 整理部分／刻意無效的 TypeScript 測試資料型別斷言 | 不把 shoehorn 引入正式產品程式碼 |
 
+### 遊戲開發（Unity）
+
+| Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
+| --- | --- | --- |
+| [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `diagnosing-bugs` |
+
+只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
+工作室流程型 skills 綁定其他專案的 hooks 與文件結構。取捨紀錄見
+`Documentation~/Skill-Audit-2026-12-11-gamedev.md`。
+
 ### 需要明確點名的 skills
 
 以下 7 個在本庫設有 `disable-model-invocation: true`。請明確要求使用；
@@ -196,13 +206,13 @@ flowchart TD
 - `Config/mcp.servers.json` contains vendor-neutral MCP definitions.
 - `Scripts/sync.mjs` validates, generates, and installs both client formats.
 
-The package includes 50 Skills: engineering workflows migrated from the former
+The package includes 51 Skills: engineering workflows migrated from the former
 `ed-engineering` plugin, package management, Vercel discovery/browser automation,
-Anthropic visual-design guidance, and HumanLayer's `show-me` visual explanations,
-plus optional RTK integration guidance.
+Anthropic visual-design guidance, HumanLayer's `show-me` visual explanations,
+Unity game development (`unity-dev`), plus optional RTK integration guidance.
 It does not use a Codex plugin manifest or plugin installation lifecycle.
 
-All 50 Skills have provenance in `upstreams.lock.json`: source repository, exact
+All 51 Skills have provenance in `upstreams.lock.json`: source repository, exact
 upstream directory and commit for imports, or local origin for original Skills.
 Update policy distinguishes automatic refresh, manual reconciliation, and local
 maintenance. `npm run skill-health` enforces complete, unique source coverage.
