@@ -29,7 +29,7 @@ public class PlatformerBody : MonoBehaviour
     Rigidbody2D rb;
     ContactFilter2D filter;
     Vector2 surface; // velocity of the ground last stood on
-    float pressed = -1, grace;
+    float pressed = -1, grace, stun;
     bool launched;
 
     void Awake() { rb = GetComponent<Rigidbody2D>(); }
@@ -38,15 +38,16 @@ public class PlatformerBody : MonoBehaviour
     {
         if (Grounded) rb.linearVelocity = Vector2.zero;
         rb.gravityScale = gravity;
-        Grounded = false; pressed = -1; grace = 0;
+        Grounded = false; pressed = -1; grace = stun = 0;
     }
 
     public void Jump() => pressed = buffer; // call on every press, grounded or not
 
     // The only way off the ground: jump, bounce pad, knockback, drop-through.
-    public void Launch(Vector2 velocity)
+    // noControl: seconds the velocity is left alone, for knockback.
+    public void Launch(Vector2 velocity, float noControl = 0)
     {
-        launched = true; Grounded = false;
+        launched = true; Grounded = false; stun = noControl;
         rb.gravityScale = gravity; rb.linearVelocity = velocity;
     }
 
@@ -59,6 +60,7 @@ public class PlatformerBody : MonoBehaviour
         Vector2 v = rb.linearVelocity, normal = Vector2.up;
         Grounded = false;
         pressed -= dt;
+        if (stun > dt / 2) { stun -= dt; return; }
 
         for (int i = rb.GetContacts(filter, contacts) - 1; i >= 0; i--)
         {
@@ -112,7 +114,7 @@ public class PlatformerBody : MonoBehaviour
 - **Grounded comes from contacts, not a cast.** A cast still reports a one-way platform the player is passing through; a contact there has `enabled` false. The one cast in the script only follows ground the player has just walked off.
 - **Do not reject ground because the player moves up.** Walking uphill does that on every step. Speed *along the contact normal* matters, and only after a launch.
 - **Gravity is 0 whenever grounded**, so slopes do not creep. The script must then supply all motion: along the slope, plus the platform's full velocity, vertical part included. A wrong Grounded therefore hangs the player in mid-air for good.
-- **Every way off the ground goes through `Launch`.** Velocity set directly on a grounded player is overwritten on the next step. For knockback, also skip `FixedUpdate`'s work for its duration.
+- **Every way off the ground goes through `Launch`.** Velocity set directly on a grounded player is overwritten on the next step. For knockback, pass its duration: `Launch(velocity, 0.3f)`. Do not skip or disable the script instead, or an early jump press waits and fires when control returns.
 - **Drop through a one-way platform:** `Physics2D.IgnoreCollision(player, platform)`, then `Launch(Vector2.down)`. On a merged tilemap `platform` is the `CompositeCollider2D`; `GetComponent<Collider2D>()` can return the `TilemapCollider2D`, which does nothing. Restore the pair once 0.1 s has passed **and** `player.Distance(platform).isOverlapped` is false; sooner, the player pops back on top.
 - **Coyote time and jump buffering are built in.** Call `Jump()` on each press and add no timers or `Grounded` check around it. A late jump gets the same lift from a rising platform as one made on it. A press during a pause fires on resume, so disable the gameplay action map while paused.
 - **To hold the player still** (dialogue, cutscene), set `move` to 0 and leave the script on. Disabling it stops the body and gives gravity back, so on a slope it then slides down.
