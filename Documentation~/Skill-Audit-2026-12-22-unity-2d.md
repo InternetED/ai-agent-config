@@ -12,13 +12,21 @@ Reading the text found fewer problems than following it. Later rounds built a ga
 | --- | --- |
 | Side-view platformer (tilemap, jump, coin, damage zone, HUD, save) | The player fell through the floor twice, with no error: a composite collider saved empty, then a zero-size box collider. Both are now covered. |
 | Top-down scene (flipbook Animator, Y-sort, Cinemachine confiner, UI Toolkit HUD, uGUI pause button, global light) | Worked first time; no change. |
-| Portrait puzzle (touch tap and drag on sprites, atlas, particles, additive scene, Android build) | Played correctly first time. The APK built without errors but held only 32-bit code, which Google Play does not accept. Now covered. |
+| Portrait puzzle (touch tap and drag on sprites, atlas, particles, additive scene, Android build) | Played correctly first time. The APK held only 32-bit code, but that came from how the test project was made; see Correction. |
 | Arena shooter (pooled bullets with trails, hit-stop, shake, white flash) | Bullets, pooling and flash worked. Camera shake was silent: components added at runtime skip `Reset`, and hit-stop slowed the impulse. Both are now covered. |
 | Farm grid (dig and restore tiles, tile save, day and night light) | Worked first time; no change. |
 | Platformer in a built Windows player (moving and one-way platforms, knockback, additive room) | Worked first time; no change. |
 | Inventory and dialogue (drag and drop while paused, CJK fallback font, typewriter text, item IDs in the save, EditMode test) | Worked first time; no change. |
 
-The last two rows are the two consecutive clean rounds. They exercised the 2D, UI, input, save, and test guidance. The profiling, playtest, and device-QA references were read, not exercised.
+The last two rows were the two consecutive clean rounds before the review below. They exercised the 2D, UI, input, save, and test guidance. The profiling, playtest, and device-QA references were read, not exercised.
+
+## Correction after independent review
+
+- **Wrong claim:** "a 6000.3 project defaults to Mono and ARMv7". The first test project was made by unpacking the 2D template archive by hand. That archive still stores Mono and ARMv7; creating a project through Unity rewrites them to IL2CPP and ARM64. `unity projects create` on 6000.3.30f1 confirmed it.
+- **Missed requirement:** Google Play takes new apps only as an App Bundle, and `buildAppBundle` starts off.
+- **Recheck:** the probe tests were run again in a project made with `unity projects create`. The 2D, rendering, input, and serialization claims held. Four lines changed: importing the TextMeshPro resources in batch mode with `-quit` silently does nothing; `InputSystem.actions` only *can* be null after a fixture test; tile seams catch a box mainly when it lands while moving; and serialized fields do bind in UI Toolkit without `[CreateProperty]`.
+- **Also fixed:** the pooling line had lost its velocity reset, which 3D bodies need, the tilemap line read as advice against *Chunk*, and the release reference did not point to the store and signing traps.
+- **Rule for next time:** test defaults only in a project created by the Hub or `unity projects create`, and run a probe alone before believing a negative result; scenes left by earlier tests changed three outcomes here.
 
 ## Decisions
 

@@ -33,7 +33,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 - **Characters swap depth at the waist.** Sprites sort by their centre; set Sprite Sort Point to Pivot, with the pivot at the feet. Things that must interleave share one Sorting Layer and Order.
 - **Two multi-part characters interleave limbs.** Put a `SortingGroup` on each root; the group then sorts by the root's position.
 - **An object jumps to the back at one end of the map.** `sortingOrder` is 16-bit: 40000 becomes −25536 ✔. Keep `y * scale` formulas inside ±32767, or use the custom axis instead of code.
-- **Player cannot walk behind a tile.** Tilemap Renderer *Chunk* (default) and *SRP Batch* both draw as a block; only *Individual* sorts tile by tile against sprites ✔. Use Individual on the tall-props map and leave the ground on a batched mode.
+- **Player cannot walk behind a tile.** Tilemap Renderer *Chunk* (default) and *SRP Batch* both draw as a block; only *Individual* sorts tile by tile against sprites ✔. Use Individual on the tall-props map and leave the ground on Chunk.
 - **Particles or a mesh ignore sprite order.** Set the Sorting Layer and Order on that renderer too.
 
 ## Tilemaps
@@ -41,7 +41,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 - **The level falls when Play starts.** Adding a `CompositeCollider2D` adds a **Dynamic** `Rigidbody2D` ✔. Set it to Static.
 - **The composite merged nothing.** Set the `TilemapCollider2D`'s Composite Operation to Merge; the default is None ✔. (Before 2023.1: *Used By Composite*.)
 - **Everything falls through a level a script built.** A composite saves its merged paths and does not rebuild them on load, so painting and saving in one Editor call stores an empty floor ✔. Call `ProcessTilemapChanges()` on the `TilemapCollider2D` before `SaveScene`, and check that the composite's `pathCount` is above 0.
-- **A box-shaped character sticks on flat ground.** It catches on the seams between separate tile colliders. Merging them in a composite removed every snag in a test; a capsule alone only reduced them ✔.
+- **A box-shaped character sticks on flat ground.** It catches on the seams between separate tile colliders, mostly when it lands from a jump while moving, so walking alone may not show it. Merging the tiles in a composite removed every snag in a test; a capsule alone only reduced them ✔.
 - **`OverlapPoint` inside solid ground returns nothing.** Composite geometry defaults to Outlines, which is hollow; choose Polygons when "inside" matters ✔.
 - **Thin lines flicker between tiles.** Texture sampling picks up neighbouring pixels or the background. Pack the tiles in a sprite atlas with padding, use Point filtering for pixel art, and keep the camera on whole pixels (below).
 - **A tile set from code does not collide yet.** Shapes update in `LateUpdate`. Call `ProcessTilemapChanges()` on the `TilemapCollider2D` before querying in the same frame ✔.

@@ -4,7 +4,7 @@ A release candidate passes on the **installed player**, not in Play Mode. Use th
 
 ## Freeze the candidate and test matrix
 
-1. Build with the project's release profile (platform, architecture, scripting backend, stripping, signing and content configuration). Record the commit, Unity version, app version/build number, distribution channel, and artifact or store build ID. Keep the matching crash symbols where the release team can retrieve them.
+1. Build with the project's release profile (platform, architecture, scripting backend, stripping, signing and content configuration). Check the store format, architecture, signing, and web-hosting traps under [Addressables and builds](subsystem-gotchas.md#addressables-and-builds) first. Record the commit, Unity version, app version/build number, distribution channel, and artifact or store build ID. Keep the matching crash symbols where the release team can retrieve them.
 2. Install through the intended delivery path or its private test channel. If a store repackages or signs the upload, test the version it delivers; a sideloaded build does not prove store delivery or upgrades. A Development build is for diagnosis, not release evidence. Keep the tested artifact for promotion; retest affected checks if the build, delivered content, or distribution configuration changes.
 3. For each shipping platform, pick a representative physical target and a minimum-supported one if different. Add device/OS/input combinations where the change introduces a distinct risk. List unavailable targets as **not run**; emulators and Editor runs are useful for triage but do not count as physical-device passes. Use disposable profiles, test accounts and test saves for destructive or interrupted paths.
 
