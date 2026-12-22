@@ -5,6 +5,7 @@ Symptom → cause → fix, one topic per heading. Read only the headings the cha
 ## Starting a 2D project
 
 - **Create it as 2D.** `unity projects create <name> --template 2d --no-cloud`: the CLI default is the 3D template, and a signed-in run otherwise links a new Unity Cloud project. Settle orientation, target platforms, and art style (pixel art or smooth) with the user first, because PPU, camera size, and UI reference resolution follow from them.
+- **The first commit is gigabytes.** The template writes no `.gitignore` ✔. Before committing, ignore `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `obj/`, build output, `*.csproj`, and `*.sln`; keep every `.meta`.
 - **State survives between Play sessions.** The 6.3 2D template ships with domain reload off ✔; write resets for statics from the first script ([subsystem gotchas](subsystem-gotchas.md#scriptableobjects)).
 - **No art yet.** Greybox with the 2D Sprite package's placeholders, 1 unit wide, e.g. `Packages/com.unity.2d.sprite/Editor/ObjectMenuCreation/DefaultAssets/Textures/v2/Square.png` ✔.
 
@@ -65,6 +66,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 
 - **Pixel art is blurry or shimmers.** All together: one PPU, Filter Mode Point, Compression None, pivots on whole pixels, and URP's own **Pixel Perfect Camera** with the same Assets PPU. Do not install `com.unity.2d.pixel-perfect` in a URP project; that package is for the Built-in pipeline.
 - **Camera size fights itself.** Pixel Perfect Camera and Cinemachine both set the orthographic size: add the Cinemachine Pixel Perfect extension to every `CinemachineCamera`. Blends are not pixel-perfect while they run.
+- **A parallax layer or camera-following object trails by a frame.** `CinemachineBrain` moves the camera in `LateUpdate` at execution order 100, after ordinary scripts. Give the follower `[DefaultExecutionOrder(200)]` ✔.
 - **A wide or tall screen shows past the level edge, or crops play.** Orthographic size fixes the *height*. Decide which width must stay visible, derive size from the aspect ratio, and capture each target aspect.
 - **Confiner 2D ignores a change.** It caches: call `InvalidateLensCache()` after a zoom and `InvalidateBoundingShapeCache()` after editing the shape. For a composite bounding shape use Is Trigger, a Static body, and Polygons geometry.
 - **Example code does not compile.** Cinemachine 3 renamed the namespace to `Unity.Cinemachine` and `CinemachineVirtualCamera` to `CinemachineCamera`; check the installed major version.
