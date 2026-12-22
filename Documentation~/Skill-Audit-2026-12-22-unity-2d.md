@@ -49,9 +49,10 @@ A second review found two correct lines that failed together, so tasks needing t
 
 A third review showed two of those fixes were themselves wrong: "not moving up" refused every uphill jump, and a merged one-way platform with Outlines geometry caught the player inside it. Ground check, slopes, one-way platforms, moving platforms, and wall friction are now one script and setup in `platformer-controller.md`. The test extracts the script from that file and runs it unchanged.
 
-- **Matrix:** about 30,700 checks on 6000.3.30f1: slopes of 0, 15, 27, 45, and 55 degrees (single polygon and merged, both geometry types), one-way platforms, platforms moving six ways, walls, corners, ceilings, ledges, sleep, drop-through, and random play, for two boxes and a capsule at 100, 50, and 30 physics steps per second. A shorter run used the normal game loop.
+- **Matrix:** about 31,500 checks on 6000.3.30f1: slopes of 0, 15, 27, 45, and 55 degrees (single polygon and merged, both geometry types), one-way platforms, platforms moving six ways, walls, corners, ceilings, ledges, sleep, drop-through, late and early jumps, disabling, pooling, and random play, for two boxes and a capsule at 100, 50, and 30 physics steps per second. A shorter run used the normal game loop.
 - **Capsule:** passed everything except the cases the reference warns against (Outlines, Surface Arc 180, a platform that moves after the player or by `MovePosition`, ground steeper than 60 degrees, fast tilting).
 - **Boxes:** also failed 9 checks: stuck at a slope's foot, a hop off a 55 degree crest, a small hop in a wall corner. Hence the capsule advice.
+- **Fourth review:** the movement held, but coyote time added outside the script did nothing, because a press in the air was dropped. Coyote time and buffering are now inside it. The carrier advice for top-down games was restored and checked with a raft and a conveyor.
 - **Rule for next time:** when a fix touches movement, change the script and rerun the whole matrix; do not edit one sentence.
 
 ## Decisions

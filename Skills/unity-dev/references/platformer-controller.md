@@ -18,7 +18,9 @@ using UnityEngine;
 public class PlatformerBody : MonoBehaviour
 {
     public LayerMask ground;
-    public float speed = 5, jumpSpeed = 11, gravity = 3, move; // move: -1..1, set from Update
+    public float speed = 5, jumpSpeed = 11, gravity = 3;
+    public float coyote = 0.1f, buffer = 0.1f; // seconds a jump may come late or early
+    [HideInInspector] public float move; // -1..1, set from Update
     public bool Grounded { get; private set; }
 
     const float Lift = 0.05f;
@@ -26,11 +28,20 @@ public class PlatformerBody : MonoBehaviour
     readonly List<RaycastHit2D> hits = new();
     Rigidbody2D rb;
     ContactFilter2D filter;
-    bool jump, launched;
+    Vector2 surface; // velocity of the ground last stood on
+    float pressed = -1, grace;
+    bool launched;
 
-    void Awake() { rb = GetComponent<Rigidbody2D>(); filter.SetLayerMask(ground); }
+    void Awake() { rb = GetComponent<Rigidbody2D>(); }
 
-    public void Jump() => jump = true;
+    void OnDisable()
+    {
+        if (Grounded) rb.linearVelocity = Vector2.zero;
+        rb.gravityScale = gravity;
+        Grounded = false; pressed = -1; grace = 0;
+    }
+
+    public void Jump() => pressed = buffer; // call on every press, grounded or not
 
     // The only way off the ground: jump, bounce pad, knockback, drop-through.
     public void Launch(Vector2 velocity)
@@ -41,10 +52,13 @@ public class PlatformerBody : MonoBehaviour
 
     void FixedUpdate()
     {
-        bool was = Grounded, wantsJump = jump;
-        Vector2 v = rb.linearVelocity, normal = Vector2.up, surface = Vector2.zero;
-        float gap = 0;
-        Grounded = jump = false;
+        filter.SetLayerMask(ground);
+        float dt = Time.fixedDeltaTime, gap = 0;
+        bool was = Grounded, wantsJump = pressed > -dt / 2;
+        bool late = grace > dt / 2 && !launched; // launched: no second jump in the air
+        Vector2 v = rb.linearVelocity, normal = Vector2.up;
+        Grounded = false;
+        pressed -= dt;
 
         for (int i = rb.GetContacts(filter, contacts) - 1; i >= 0; i--)
         {
@@ -58,7 +72,7 @@ public class PlatformerBody : MonoBehaviour
         }
         if (was && !Grounded && !launched) // walked over a crest: stay on the ground just below
         {
-            float reach = 3 * speed * Time.fixedDeltaTime + Lift;
+            float reach = 3 * speed * dt + Lift;
             int n = rb.Cast(rb.position + Vector2.up * Lift, rb.rotation, Vector2.down, filter, hits, reach);
             for (int i = 0; i < n && !Grounded; i++)
             {
@@ -68,11 +82,17 @@ public class PlatformerBody : MonoBehaviour
             }
         }
 
-        if (Grounded && wantsJump) { Launch(new Vector2(surface.x + move * speed, surface.y + jumpSpeed)); return; }
+        grace = Grounded ? coyote : grace - dt;
+        if (wantsJump && (Grounded || late))
+        {
+            pressed = -1;
+            Launch(surface + new Vector2(move * speed, jumpSpeed));
+            return;
+        }
         if (Grounded)
         {
             launched = false;
-            v = surface + new Vector2(normal.y, -normal.x) * (move * speed) + Vector2.down * (gap / Time.fixedDeltaTime);
+            v = surface + new Vector2(normal.y, -normal.x) * (move * speed) + Vector2.down * (gap / dt);
         }
         else
         {
@@ -92,12 +112,15 @@ public class PlatformerBody : MonoBehaviour
 - **Grounded comes from contacts, not a cast.** A cast still reports a one-way platform the player is passing through; a contact there has `enabled` false. The one cast in the script only follows ground the player has just walked off.
 - **Do not reject ground because the player moves up.** Walking uphill does that on every step. Speed *along the contact normal* matters, and only after a launch.
 - **Gravity is 0 whenever grounded**, so slopes do not creep. The script must then supply all motion: along the slope, plus the platform's full velocity, vertical part included. A wrong Grounded therefore hangs the player in mid-air for good.
-- **Every way off the ground goes through `Launch`.** Velocity set directly on a grounded player is overwritten on the next step. For knockback, also skip `FixedUpdate`'s work for its duration. To drop through a platform, call `Physics2D.IgnoreCollision` on that pair, then `Launch(Vector2.down)`, and restore the pair later.
-- Coyote time and jump buffering belong on top, in the input code ([Game feel](feel-and-playtest.md#game-feel-juice)).
+- **Every way off the ground goes through `Launch`.** Velocity set directly on a grounded player is overwritten on the next step. For knockback, also skip `FixedUpdate`'s work for its duration.
+- **Drop through a one-way platform:** `Physics2D.IgnoreCollision(player, platform)`, then `Launch(Vector2.down)`. On a merged tilemap `platform` is the `CompositeCollider2D`; `GetComponent<Collider2D>()` can return the `TilemapCollider2D`, which does nothing. Restore the pair once 0.1 s has passed **and** `player.Distance(platform).isOverlapped` is false; sooner, the player pops back on top.
+- **Coyote time and jump buffering are built in.** Call `Jump()` on each press and add no timers or `Grounded` check around it. A late jump gets the same lift from a rising platform as one made on it. A press during a pause fires on resume, so disable the gameplay action map while paused.
+- **To hold the player still** (dialogue, cutscene), set `move` to 0 and leave the script on. Disabling it stops the body and gives gravity back, so on a slope it then slides down.
 
 ## Limits
 
 - Ground steeper than 60° (`normal.y` 0.5) does not count: no jump there, yet holding toward it still climbs. Block it with level design or an extra check.
+- Running uphill eats jump height: what counts is `jumpSpeed - speed * tan(slope)`. At speed 10 and jump 11 on 45° nothing visible is left. Raise the jump or lower the slope along with the speed.
 - Stepping off a drop lower than about three steps of walking distance (0.3 units at the defaults) snaps down instead of falling.
 - A tilting platform carries the player with a small drift at up to 30°/s; faster spin was not tested. In the air, a sideways platform's speed is dropped.
 - Not covered: Kinematic or `Slide` controllers, wall jumps, ladders, crushing between a platform and a wall, `SurfaceEffector2D`, and gravity that is not straight down.
