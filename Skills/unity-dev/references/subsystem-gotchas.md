@@ -67,6 +67,7 @@ For `Rigidbody2D` and 2D colliders read [2D physics and movement](2d-world.md#2d
 - **`MissingMethodException` / `TypeLoadException` only in IL2CPP builds.** Managed stripping removed reflection-only code; add a `link.xml` preserve or lower stripping.
 - **Platform code did not compile in.** A scripted build for a non-active target keeps the active platform's defines; switch platform first or launch batch mode with `-buildTarget`.
 - **An Android release build fails at signing.** Unity never stores keystore passwords, so each Editor or batch run needs them again. Have the build script read them from environment variables into `PlayerSettings.Android.keystorePass` and `keyaliasPass`. Do not switch the custom keystore off to get past it: a debug-signed build cannot be published.
+- **An Android build succeeds but the store rejects it.** A 6000.3 project defaults to Mono and ARMv7, a 32-bit APK, and Google Play requires 64-bit. Set the scripting backend to IL2CPP and enable ARM64 before the first release build, and check that the artifact contains `lib/arm64-v8a`.
 - **Web build stalls while loading, or logs "Incorrect header check".** The host sends compressed files without the matching `Content-Encoding`. Configure the host, or enable Decompression Fallback. Development builds are never compressed, so test a release build on the real host.
 - **Build "succeeded" with errors.** Check `BuildReport.summary.result`, not the return of `BuildPlayer`.
 
