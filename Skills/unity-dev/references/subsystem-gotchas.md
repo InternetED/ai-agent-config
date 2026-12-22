@@ -77,6 +77,7 @@ For `Rigidbody2D` and 2D colliders read [2D physics and movement](2d-world.md#2d
 - **Write atomically**: temp file, then replace, keeping a `.bak`; an in-place write corrupts on crash.
 - **Use `Application.persistentDataPath`**; the install folder can be read-only and is replaced by updates. On desktop the path contains Company and Product Name, so renaming either orphans every save.
 - **Play Mode damaged a real save.** The Windows Editor and the Windows player share that path. Point tests and automated Play runs at a separate file, and never clear the folder.
+- **Phone players lose progress.** The OS can end a suspended app without calling `OnApplicationQuit`, and the Web never calls it. Save at checkpoints and in `OnApplicationPause(true)` / `OnApplicationFocus(false)`.
 - **Web saves vanish on reload.** Files reach IndexedDB only after a sync: set `autoSyncPersistentDataPath: true` in the web template's config, or call `JS_FileSystem_Sync()` after writing.
 - **Serialize locale-invariant** (JSON or `CultureInfo.InvariantCulture`); hand-built text writes comma decimals in some locales.
 - **A client save is player-controlled**; it is never the authority for online or economy state.

@@ -25,6 +25,7 @@ These fail silently, so treat them as invariants:
 - A `MonoBehaviour` or `ScriptableObject` class lives in a file of the same name.
 - Renaming a serialized field takes `[FormerlySerializedAs("old")]`, or every scene, prefab, and asset loses the value. On an auto-property the attribute is `[field: SerializeField]` (plain `[SerializeField]` stops 6.3 compiling), and renaming it takes `[field: FormerlySerializedAs("<Old>k__BackingField")]`.
 - Structural scene and prefab edits go through Editor operations so fileIDs and prefab overrides stay consistent; hand-edit the YAML only for a plain value, and only while no Editor has that file open: the Editor keeps its own copy and its next save overwrites yours.
+- Edits made from an Editor script must be saved explicitly: `EditorUtility.SetDirty(asset)` then `AssetDatabase.SaveAssets()` (without `SetDirty`, a changed ScriptableObject field never reaches the file), and `EditorSceneManager.SaveScene` for a scene. Confirm with `git diff`.
 - After a merge or rebase touches Unity YAML, reimport and read the Console before trusting it. UnityYAMLMerge covers only `.unity`, `.prefab`, and `.meta` by default; `.asset`, `.controller`, and `.mat` fall through to a text merge that can leave duplicate or broken entries.
 - `UnityEngine.Object` has a fake null: `?.`, `??`, and `is null` see a destroyed object as alive. Test with `if (obj)` or `obj == null`.
 
