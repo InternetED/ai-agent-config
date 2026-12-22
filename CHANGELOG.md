@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Extend `unity-dev` with on-device release QA: verify fresh installs, upgrades that preserve player progress, and recovery from interruptions on the actual release candidate. Report untested device coverage and require approval before rollout.
+- Extend `unity-dev` playtesting with greybox level and core-loop validation. Observe whether uncoached players find the goal, recover from failure, and start the next cycle; revise the first point where progress stops and retest with fresh players.
 
 ## [0.11.0] - 2026-12-22
 
