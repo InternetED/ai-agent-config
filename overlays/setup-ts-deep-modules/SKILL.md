@@ -71,7 +71,7 @@ This is the completion criterion for the whole skill; a config that does not fai
 2. Temporarily add a deep import to `tests/example.test.ts`, such as `import { thing } from "../lib/impl"`. Run `lint:boundaries` again; it must fail with `tests-through-entrypoints`.
 3. Revert the deep import and run once more; it must pass.
 
-**Done when:** you observed pass, fail on the deep import, then pass again. If step 2 does not fail, fix the rules before finishing.
+**Done when:** you observed pass, fail on the deep import, then pass again. If step 2 does not fail, fix the rules before finishing. If the run reports 0 modules cruised, dependency-cruiser can't parse the project's TypeScript version: `npx depcruise --info` shows the supported range.
 
 ### 7. Document the convention
 

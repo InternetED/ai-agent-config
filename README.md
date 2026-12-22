@@ -66,7 +66,7 @@ flowchart TD
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
   不是完整的 52 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
-  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`、`codegraph`。
+  `software-factory`、`ea`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`、`codegraph`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
 ### 怎麼提出請求
@@ -183,7 +183,7 @@ flowchart TD
 | Skill | 使用場景與呼叫範例 | 邊界 |
 | --- | --- | --- |
 | [software-factory](Skills/software-factory/SKILL.md) | 「用 software-factory，設計從 GitHub issue 到代理實作、審查與人工核准的系統。」 | 設計軟體工廠的任務與服務，不代表已建置、部署或實作個別 ticket |
-| [chief-of-staff](Skills/chief-of-staff/SKILL.md) | 「用 chief-of-staff，把遷移的調查與實作委派給子代理，並將所學寫進有日期的 wiki。」 | 委派工作並留下跨 session 的 wiki 紀錄，不是常駐背景服務 |
+| [ea](Skills/ea/SKILL.md) | 「用 ea，把遷移的調查與實作委派給子代理，並將所學寫進有日期的 wiki。」 | 委派工作並留下跨 session 的 wiki 紀錄，不是常駐背景服務 |
 | [loop-me](Skills/loop-me/SKILL.md) | 「用 loop-me，把每週依賴更新整理成 workflows 規格。」 | 定義週期性活動，不是一次性功能，也不設定排程或執行流程 |
 | [retro](Skills/retro/SKILL.md) | 「用 retro，回顧這次任務，找出應編碼成檢查或規則的教訓。」 | 改善代理工作環境，不是審查程式碼 diff |
 | [show-me](Skills/show-me/SKILL.md) | 「用 show-me，畫出 upstream、overlay 與安裝副本的關係。」 | 視覺解釋，不是產品 UI 實作、應用原型或瀏覽器操作 |

@@ -8,14 +8,14 @@ Read the repository's current state rather than assuming it:
 
 - `git remote -v` and `.git/config`: hosting provider and repository.
 - Root `AGENTS.md` and `CLAUDE.md`: which exists, and whether either already contains `## Agent skills`.
-- Root `GLOSSARY.md` and `GLOSSARY-MAP.md`.
+- Root `GLOSSARY.md` and `GLOSSARY-MAP.md`, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists and is a glossary of domain terms (not, say, the agent context file `CLAUDE.md` links to), offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
 - `docs/adr/` and any `src/*/docs/adr/` directories.
 - `docs/agents/`: prior setup output.
 - `.scratch/`: evidence of a local-markdown tracker convention.
 - Whether `triage` is installed, either beside this skill or among available skills. Section B runs only when it is.
-- Monorepo signals: `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or populated `packages/*` directories with their own `src/`. Multi-context is only for a genuinely large multi-package repository.
+- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repository has just one.
 
-Present what exists and what is missing. Ask one section at a time, leading with the recommended answer so the user can accept it in one word. Explain only choices that genuinely branch. Skip Section B when `triage` is absent and Section C's question when no monorepo signal exists.
+Present what exists and what is missing. Ask one section at a time, leading with the recommended answer so the user can accept it in one word. Explain only choices that genuinely branch. Skip Section B when `triage` is absent and Section C's question when there is only one bounded context.
 
 ## Section A: issue tracker
 
@@ -28,7 +28,7 @@ Recommend GitHub when a remote points to GitHub, GitLab for a GitLab remote, or 
 - **Local markdown:** `.scratch/<feature>/` files, useful for solo or remote-less repositories.
 - **Other:** Jira, Linear, or another system; ask for one paragraph describing the workflow and preserve it as freeform prose.
 
-Write the choice to `docs/agents/issue-tracker.md`. GitHub and GitLab templates include “PRs as a request surface,” defaulted off. Leave it off without prompting; users can edit the file later.
+Write the choice to `docs/agents/issue-tracker.md`. GitHub and GitLab templates include “PRs as a request surface,” defaulted off. Leave it off; users can edit the file later.
 
 ## Section B: triage label vocabulary
 
@@ -42,7 +42,7 @@ The five canonical roles default to identically named labels: `needs-triage`, `n
 
 Default to **single-context**: one root `GLOSSARY.md` plus root `docs/adr/`. This fits almost every repository and requires no question.
 
-Offer **multi-context** only when exploration found monorepo signals. It uses a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files. Ask which layout the user wants.
+Offer **multi-context** only when exploration found several bounded contexts. It uses a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files. Ask which layout the user wants.
 
 ## Draft Agent skills block
 
@@ -63,6 +63,8 @@ Before writing, show the proposed block and every generated `docs/agents/*.md` f
 
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
 ```
+
+On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
 
 Omit the triage subsection and `docs/agents/triage-labels.md` when `triage` is not installed.
 

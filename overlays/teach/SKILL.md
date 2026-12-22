@@ -37,7 +37,7 @@ Prefer storage strength—long-term retention—over the temporary feeling of fl
 ## Workflow
 
 1. **Ground the mission.** Read `MISSION.md`. If it is missing or unclear, ask why the user wants to learn this topic. Confirm with the user before creating or changing the mission.
-2. **Ground the knowledge.** Read and improve `RESOURCES.md`; select high-quality sources and a primary source for the lesson.
+2. **Ground the knowledge.** Read and improve `RESOURCES.md`; select high-quality sources and a primary source for the lesson. Only cite URLs you have opened this session.
 3. **Choose the lesson.** Read prior learning records and pick one mission-relevant skill in the user's zone of proximal development.
 4. **Reuse assets.** Inspect `./assets/`; reuse components and create a shared component rather than duplicating reusable code.
 5. **Teach and record.** Create the short lesson and any compressed reference material, then add a learning record for non-obvious learning or a changed mission.

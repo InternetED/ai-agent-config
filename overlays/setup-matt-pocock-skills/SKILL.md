@@ -31,11 +31,11 @@ Seed templates:
 
 ## Process
 
-1. **Explore.** Inspect remotes, existing `CLAUDE.md` or `AGENTS.md`, domain docs, ADRs, prior `docs/agents/` output, local-tracker signals, installed `triage`, and genuine monorepo signals. **Done when:** current conventions and missing configuration are known.
-2. **Ask Sections A/B/C.** Recommend the detected tracker; ask about default labels only when `triage` is installed; default domain docs to single-context and offer multi-context only for a real monorepo. Ask one section at a time. **Done when:** each applicable choice is explicit.
+1. **Explore.** Inspect remotes, existing `CLAUDE.md` or `AGENTS.md`, domain docs, ADRs, prior `docs/agents/` output, local-tracker signals, installed `triage`, and [bounded contexts](https://martinfowler.com/bliki/BoundedContext.html). **Done when:** current conventions and missing configuration are known.
+2. **Ask Sections A/B/C.** Recommend the detected tracker; ask about default labels only when `triage` is installed; default domain docs to single-context and offer multi-context only for several bounded contexts. Ask one section at a time. **Done when:** each applicable choice is explicit.
 3. **Draft and confirm.** Show the exact `## Agent skills` block and every proposed `docs/agents/*.md` file. Let the user revise them. **Done when:** the user confirms the draft.
 4. **Write.** Update the existing instruction file in place and write docs from the templates. Include triage configuration only when `triage` is installed. **Done when:** the confirmed files exist without duplicating or overwriting surrounding instructions.
-5. **Report.** Name the files written and which engineering skills consume them; explain that small later edits belong directly in `docs/agents/*.md`. **Done when:** the user knows setup is complete and where to maintain it.
+5. **Report.** Name the files written; explain that small later edits belong directly in `docs/agents/*.md`. **Done when:** the user knows setup is complete and where to maintain it.
 
 ## Human gates
 

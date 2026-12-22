@@ -42,9 +42,9 @@ The user invokes this mode with a loose idea.
 The user invokes this mode with a map URL or number. A ticket is optional: without one, choose the next decision. Never resolve more than one ticket per session, except research tickets.
 
 1. Load the map's low-resolution view, not every ticket body.
-2. Use the ticket the user named, or take the first frontier ticket in order. **Claim it first** by assigning it to yourself before any work.
+2. Use the ticket the user named, or take the first frontier ticket in order. If none remain, ask the user how to turn **Not yet specified** into tickets: the map isn't done until it is empty. **Claim it first** by assigning it to yourself before any work.
 3. Resolve it. Fetch related or closed tickets only as needed and call the skills named in `## Notes`. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling". HITL ticket types are a human gate: the human speaks for themselves; the agent never supplies their side of the exchange.
-4. Post the answer as a resolution comment, close the issue, and append a linked context pointer to the map's Decisions so far.
+4. Post the answer as a resolution comment, close the issue, and add a linked context pointer under the map's `## Decisions so far` heading.
 5. Create then wire newly surfaced tickets. Graduate newly precise fog into tickets and remove each graduated patch from Not yet specified. Rule work beyond the destination out of scope. Update or delete map tickets invalidated by the decision.
 
 Other sessions may edit the tracker concurrently because the user may run unblocked tickets in parallel.
