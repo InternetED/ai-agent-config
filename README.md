@@ -66,7 +66,7 @@ flowchart TD
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
   不是完整的 45 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
-  `software-factory`、`ea`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`、`codegraph`。
+  `software-factory`、`ea`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`codegraph`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
 ### 怎麼提出請求
