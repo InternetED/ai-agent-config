@@ -113,7 +113,7 @@
     },
     "vercel-skills": {
       "repository": "https://github.com/vercel-labs/skills.git",
-      "commit": "204afa81a6c726b402cf6631a8058af824b96837",
+      "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
       "skillPaths": {
         "find-skills": "skills/find-skills"
       },
@@ -126,7 +126,7 @@
     },
     "agent-browser": {
       "repository": "https://github.com/vercel-labs/agent-browser.git",
-      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb",
+      "commit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
       "skillPaths": {
         "agent-browser": "skills/agent-browser"
       },
