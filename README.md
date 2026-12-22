@@ -167,6 +167,9 @@ flowchart TD
 | [codegraph](Skills/codegraph/SKILL.md) | 開始處理尚無 `.codegraph/` 的 Git 專案時，自動建立 CodeGraph 索引 | 不索引非 Git 資料夾、沒有程式碼的專案，或已聲明不使用的專案 |
 | [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、2D 與 UI（uGUI／UI Toolkit、字型、圖集、手機版面）、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `diagnosing-bugs` |
 
+要驗收出貨版本時，使用 `unity-dev` 的[真機 QA 與發行參考](Skills/unity-dev/references/release-and-device-qa.md)，
+以實際發行候選版驗證全新安裝、升級保留存檔與中斷後恢復；Editor 通過不等於可出貨。
+
 只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
 工作室流程型 skills 綁定其他專案的 hooks 與文件結構。取捨紀錄見
 `Documentation~/Skill-Audit-2026-12-11-gamedev.md`。
