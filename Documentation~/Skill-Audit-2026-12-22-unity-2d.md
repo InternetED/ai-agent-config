@@ -15,6 +15,10 @@ Reading the text found fewer problems than following it. Later rounds built a ga
 | Portrait puzzle (touch tap and drag on sprites, atlas, particles, additive scene, Android build) | Played correctly first time. The APK built without errors but held only 32-bit code, which Google Play does not accept. Now covered. |
 | Arena shooter (pooled bullets with trails, hit-stop, shake, white flash) | Bullets, pooling and flash worked. Camera shake was silent: components added at runtime skip `Reset`, and hit-stop slowed the impulse. Both are now covered. |
 | Farm grid (dig and restore tiles, tile save, day and night light) | Worked first time; no change. |
+| Platformer in a built Windows player (moving and one-way platforms, knockback, additive room) | Worked first time; no change. |
+| Inventory and dialogue (drag and drop while paused, CJK fallback font, typewriter text, item IDs in the save, EditMode test) | Worked first time; no change. |
+
+The last two rows are the two consecutive clean rounds. They exercised the 2D, UI, input, save, and test guidance. The profiling, playtest, and device-QA references were read, not exercised.
 
 ## Decisions
 
