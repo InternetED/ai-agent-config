@@ -15,7 +15,7 @@ The C# is rarely the hard part. The Editor sits between a file and its effect: s
 ## Before editing
 
 1. Read `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`, and the `*.asmdef` that will own a new script. Stay on that Editor version: opening the project in a newer one upgrades it. Check any API you are unsure of in that version's docs — Unity 6 renamed and obsoleted many (`linearVelocity`, `FindAnyObjectByType`, `PhysicsMaterial`).
-2. Find the driver: a connected Editor (`unity status`, or the pipeline MCP's editor status) gives the live loop below; without one, use batch mode. Installing the CLI or the `com.unity.pipeline` package changes the user's machine or project — ask first.
+2. Find the driver: a connected Editor (`unity status`, or the pipeline MCP's editor status) gives the live loop below; without one, use batch mode. The Editor's project path must be the checkout you are editing: from a git worktree, an Editor open on the main copy compiles and tests the wrong files. A new worktree has no `Library/`, so its first run imports everything. Installing the CLI or the `com.unity.pipeline` package changes the user's machine or project — ask first.
 
 ## Serialized data
 

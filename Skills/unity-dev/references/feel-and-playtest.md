@@ -6,6 +6,7 @@ Pick the section that matches the question: how an action feels, whether a verb 
 
 Feedback sells an action through several small, brief, exaggerated responses fired together on one event. It sits on top of a working mechanic and never changes the simulation.
 
+- **Fix control before adding juice.** "Floaty", "unresponsive", or "it ate my jump" is a simulation problem: tune acceleration, jump height, and fall gravity, then add coyote time, a jump buffer (try about 0.1 s each), and a shorter jump on early release. Feedback cannot hide it.
 - **Hook discrete events** (`Hit`, `Landed`, `PickedUp`, `Died`) — add a C# event if the mechanic has none — and route them through one `Feedback(tier, position)` entry so the whole game stays proportional.
 - **Tiers.** Small (footstep, coin): a sound, maybe a tiny shake, no hit-stop. Medium (hit, landing): shake, ~0.05 s hit-stop, a few particles, a flash. Large (crit, death, boss hit): strong shake, 0.10–0.15 s hit-stop, a burst, zoom or number pop. Hit-stop and shake are the strongest and most abused; keep them for impacts.
 - **Shake the camera**, never the body: drive Cinemachine noise amplitude from `trauma²` decaying over time, or an impulse source/listener for one-off hits. Moving the body desyncs collision and aim.
