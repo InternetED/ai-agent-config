@@ -52,6 +52,21 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - License: MIT; retain `Skills/show-me/LICENSE.txt` with installed copies
 - Update policy: standalone import, not refreshed by `npm run upstreams`
 
+## Ideas adapted into `unity-dev`
+
+`Skills/unity-dev` is locally written. It synthesizes guidance from the projects
+below; no upstream files, code samples, or scripts are redistributed. Reference
+revisions live in `upstreams.lock.json` → `localSkills.unity-dev.references`.
+
+- gamedev-skills/awesome-gamedev-agent-skills — Unity, game-feel, performance,
+  save-system, and prototype Skills; Apache-2.0
+  (https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/LICENSE).
+  Changes: condensed into gotcha lists and a verification ladder, re-targeted to
+  the Unity CLI and pipeline MCP, non-Unity engines removed.
+- CoplayDev/unity-mcp — `unity-mcp-skill` compile-then-console and screenshot
+  verification practice; MIT.
+- Donchitos/Claude-Code-Game-Studios — `playtest-report` structure; MIT.
+
 ## Optional external tool: NVIDIA/skillspector
 
 - Source: https://github.com/NVIDIA/skillspector

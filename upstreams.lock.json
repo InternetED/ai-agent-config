@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-19",
+  "updatedAt": "2026-12-01",
   "sources": {
     "mattpocock-skills": {
       "repository": "https://github.com/mattpocock/skills.git",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "paths": [
         "skills/*/*"
       ],
@@ -27,6 +27,7 @@
         "improve-codebase-architecture",
         "loop-me",
         "migrate-to-shoehorn",
+        "perfect-docs",
         "pr",
         "prototype",
         "research",
@@ -75,6 +76,7 @@
         "chief-of-staff": "skills/in-progress/chief-of-staff",
         "claude-handoff": "skills/in-progress/claude-handoff",
         "loop-me": "skills/in-progress/loop-me",
+        "perfect-docs": "skills/in-progress/perfect-docs",
         "setup-ts-deep-modules": "skills/in-progress/setup-ts-deep-modules",
         "software-factory": "skills/in-progress/software-factory",
         "writing-beats": "skills/in-progress/writing-beats",
@@ -97,7 +99,7 @@
     },
     "compound-engineering-plugin": {
       "repository": "https://github.com/everyinc/compound-engineering-plugin.git",
-      "commit": "8f7614639e7f3792a6f9337d8742a80a232bd596",
+      "commit": "fee989473c030702c76a8e3e9df69f06cf49fb85",
       "paths": [
         "skills/ce-commit"
       ],
@@ -113,7 +115,7 @@
     },
     "vercel-skills": {
       "repository": "https://github.com/vercel-labs/skills.git",
-      "commit": "13e4063a1cf913f5606d57d42ab83a86f5001e04",
+      "commit": "204afa81a6c726b402cf6631a8058af824b96837",
       "skillPaths": {
         "find-skills": "skills/find-skills"
       },
@@ -126,7 +128,7 @@
     },
     "agent-browser": {
       "repository": "https://github.com/vercel-labs/agent-browser.git",
-      "commit": "dac13bb87468fe9d74a040d862720f6cc17a9565",
+      "commit": "f70fe8d918b364ad735d5535c853893d15d32cdb",
       "skillPaths": {
         "agent-browser": "skills/agent-browser"
       },
@@ -139,7 +141,7 @@
     },
     "anthropic-skills": {
       "repository": "https://github.com/anthropics/skills.git",
-      "commit": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "skillPaths": {
         "frontend-design": "skills/frontend-design"
       },
@@ -152,7 +154,7 @@
     },
     "humanlayer-skills": {
       "repository": "https://github.com/humanlayer/skills.git",
-      "commit": "653b6411c1f70c275a18e37673b042ff99f67ceb",
+      "commit": "4d69d20f6e9b57b4fcf0d501ccfb1be961f0f329",
       "skillPaths": {
         "show-me": "plugins/show-me/skills/show-me"
       },
@@ -195,6 +197,19 @@
       "repository": "https://github.com/InternetED/ai-agent-config.git",
       "path": "Skills/security-review",
       "updatePolicy": "local"
+    },
+    "unity-dev": {
+      "repository": "https://github.com/InternetED/ai-agent-config.git",
+      "path": "Skills/unity-dev",
+      "updatePolicy": "local",
+      "references": [
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/unity",
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/disciplines",
+        "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/workflows/prototype-fast",
+        "https://github.com/CoplayDev/unity-mcp/tree/19b66ecef4ac3a9be22a7a62ea21accb975c39e7/unity-mcp-skill",
+        "https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills/playtest-report"
+      ],
+      "note": "Locally written synthesis of selected ideas from the referenced Skills (Apache-2.0 and MIT); no upstream files are copied. Never overwrite from upstream."
     },
     "verification-before-completion": {
       "repository": "https://github.com/InternetED/ai-agent-config.git",
