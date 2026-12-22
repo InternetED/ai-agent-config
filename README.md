@@ -42,7 +42,7 @@ never credentials.
 ## Skills 使用指南
 
 **不用記住所有 skill。先說清楚目標、目前的未知，以及這次要交付什麼。**
-下列指南依本庫目前 52 個 skills 整理；名稱連結指向各自的完整使用規則。
+下列指南依本庫目前 45 個 skills 整理；名稱連結指向各自的完整使用規則。
 Skills 可以組合：`implement` 管單一任務交付，過程可搭配 `tdd`、
 `code-review` 與驗證，不代表每次都要手動依序呼叫。
 
@@ -65,7 +65,7 @@ flowchart TD
 - **需求已收斂的大型功能**：`to-spec` 整理規格 → `to-tickets` 將已接受的規格拆成垂直切片 →
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
-  不是完整的 52 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
+  不是完整的 45 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
   `software-factory`、`ea`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`、`codegraph`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
@@ -158,10 +158,7 @@ flowchart TD
 | [find-skills](Skills/find-skills/SKILL.md) | 搜尋、評估並依意願安裝外部 skills | 選本庫既有工作流程用 `ask-matt` |
 | [manage-ai-agent-config](Skills/manage-ai-agent-config/SKILL.md) | 維護本權威庫的 Skills、MCP 定義、來源與同步 | 不手改已安裝的 agent 副本 |
 | [writing-for-agents](Skills/writing-for-agents/SKILL.md) | 編寫 skills、`AGENTS.md` 等代理文件的結構與指令 | 不負責來源登記、同步或產品功能實作 |
-| [setup-ts-deep-modules](Skills/setup-ts-deep-modules/SKILL.md) | 用 dependency-cruiser 強制 TypeScript 套件公開入口與內部邊界 | 不適用非 TypeScript repo，也不只是討論設計 |
-| [setup-pre-commit](Skills/setup-pre-commit/SKILL.md) | 設定 Husky、lint-staged、格式化與既有品質檢查 | 不是代理命令的安全攔截器 |
 | [git-guardrails-claude-code](Skills/git-guardrails-claude-code/SKILL.md) | 用 Claude Code hook 攔截特定危險 Git 命令，包含 push | 不適用其他代理環境，也不取代人工審查 |
-| [migrate-to-shoehorn](Skills/migrate-to-shoehorn/SKILL.md) | 整理部分／刻意無效的 TypeScript 測試資料型別斷言 | 不把 shoehorn 引入正式產品程式碼 |
 
 ### 遊戲開發（Unity）
 
@@ -196,10 +193,6 @@ flowchart TD
 | --- | --- | --- |
 | [perfect-docs](Skills/perfect-docs/SKILL.md) | 撰寫、重整或稽核函式庫的文件網站，對照 Learn／Guides／Reference 的目標狀態 | 不是單篇文章寫作，也不是代理指令文件（用 `writing-for-agents`） |
 | [teach](Skills/teach/SKILL.md) | 透過任務、教材與學習紀錄做跨 session 教學 | 不是一次性問答或代做產品 ticket |
-| [scaffold-exercises](Skills/scaffold-exercises/SKILL.md) | 建立符合 lint 的課程／練習目錄與變體骨架 | 不完成教材內容或練習解答 |
-| [writing-fragments](Skills/writing-fragments/SKILL.md) | 想法還在探索，訪談並累積原始寫作素材 | 不急著定結構或完成文章 |
-| [writing-shape](Skills/writing-shape/SKILL.md) | 素材固定後，逐段塑形成文章草稿 | 不再擴張原始素材，也不是逐 beat 選路徑 |
-| [writing-beats](Skills/writing-beats/SKILL.md) | 素材固定後，每次選下一個敘事 beat，逐步構成文章 | 不是自由探索素材或逐段修稿 |
 
 ## Source of truth
 
@@ -207,14 +200,14 @@ flowchart TD
 - `Config/mcp.servers.json` contains vendor-neutral MCP definitions.
 - `Scripts/sync.mjs` validates, generates, and installs both client formats.
 
-The package includes 52 Skills: engineering workflows migrated from the former
+The package includes 45 Skills: engineering workflows migrated from the former
 `ed-engineering` plugin, package management, Vercel discovery/browser automation,
 Anthropic visual-design guidance, HumanLayer's `show-me` visual explanations,
 Unity game development (`unity-dev`), per-project CodeGraph indexing (`codegraph`), plus optional RTK
 integration guidance.
 It does not use a Codex plugin manifest or plugin installation lifecycle.
 
-All 52 Skills have provenance in `upstreams.lock.json`: source repository, exact
+All 45 Skills have provenance in `upstreams.lock.json`: source repository, exact
 upstream directory and commit for imports, or local origin for original Skills.
 Update policy distinguishes automatic refresh, manual reconciliation, and local
 maintenance. `npm run skill-health` enforces complete, unique source coverage.

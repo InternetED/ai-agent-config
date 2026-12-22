@@ -237,10 +237,10 @@ Goal: keep the library **stable or thinner**, not endlessly larger.
 | --- | --- | --- | --- |
 | **Narrow Not-for / Use when** | Skill is useful but misfires or overlaps peers | Repeated wrong trigger, or audit note naming the overlap | Prefer overlay (upstream-synced) or direct `Skills/` edit (local durable). |
 | **Stop promoting** | Local overlay divergence was experimental or upstream caught up | Overlay no longer differs meaningfully, or maintainers agree local delta is obsolete | Delete `overlays/<skill>/…` (or thin it); do **not** delete the upstream skill. |
-| **Remove from upstream lock** | We no longer want that upstream skill in this pack | Explicit Ed / maintainer decision + lock preview | Next `--apply` drops it from `Skills/`; remove any overlay in the same change. |
+| **Exclude an upstream skill** | We no longer want that upstream skill in this pack | Explicit Ed / maintainer decision + lock preview | Add its name to `excludedSkills` of the `mattpocock-skills` source in `upstreams.lock.json`, and in the same change remove it from that source's `skills` and `skillPaths`, `Skills/`, and `overlays/`. Removing only the files is not enough: the next `--apply` re-imports them. |
 | **Delete local-only skill** | Local skill is unused, superseded, or harmful | Ed decision (as with `ed-workflow`) + no live routes | Never delete an upstream-synced skill lightly just to “clean up” — the next apply can resurrect it from the lock. |
 
-Never mass-delete. Prefer improve → overlay Not-for → stop promoting → lock removal → delete local-only.
+Never mass-delete. Prefer improve → overlay Not-for → stop promoting → upstream exclusion → delete local-only.
 
 ## Empty MCP catalog (packaging note)
 

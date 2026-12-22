@@ -154,7 +154,8 @@ try {
   assert.equal(invalidInstallResult.status, 1);
   assert.equal(fs.readFileSync(path.join(invalidInstall.root, "upstreams.lock.json"), "utf8"), beforeInvalidInstall, "invalid install target must reject before authority promotion");
 
-  const successfulApply = createFixture("successful-apply");
+  const excludedName = JSON.parse(fs.readFileSync(path.join(sourceRoot, "upstreams.lock.json"), "utf8")).sources["mattpocock-skills"].excludedSkills[0];
+  const successfulApply = createFixture("successful-apply", { protectedCandidate: excludedName });
   const projectRoot = path.join(successfulApply.root, "project");
   const homeRoot = path.join(successfulApply.root, "home");
   const successfulResult = invoke(successfulApply, ["--apply", "--install", "--scope", "project", "--project", projectRoot, "--home", homeRoot]);
@@ -166,6 +167,10 @@ try {
   const appliedLock = JSON.parse(fs.readFileSync(path.join(successfulApply.root, "upstreams.lock.json"), "utf8"));
   const originalLock = JSON.parse(fs.readFileSync(path.join(sourceRoot, "upstreams.lock.json"), "utf8"));
   assert.equal(appliedLock.sources["mattpocock-skills"].skillPaths["ask-matt"], "skills/ask-matt", "source paths must follow upstream directory moves");
+  assert.equal(fs.existsSync(path.join(successfulApply.root, "Skills", excludedName)), false, "excluded upstream skills must not be imported");
+  assert.equal(appliedLock.sources["mattpocock-skills"].skills.includes(excludedName), false);
+  assert.equal(Object.hasOwn(appliedLock.sources["mattpocock-skills"].skillPaths, excludedName), false);
+  assert.deepEqual(appliedLock.sources["mattpocock-skills"].excludedSkills, originalLock.sources["mattpocock-skills"].excludedSkills, "refresh must preserve the exclusion list");
   assert.deepEqual(appliedLock.localSkills, originalLock.localSkills, "refresh must preserve local origins");
   for (const [id, source] of Object.entries(originalLock.sources)) {
     if (source.updatePolicy === "manual") assert.deepEqual(appliedLock.sources[id], source, `refresh must preserve standalone source ${id}`);

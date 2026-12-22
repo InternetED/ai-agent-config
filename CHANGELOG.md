@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Remove seven Skills with no recorded use: `migrate-to-shoehorn`, `setup-ts-deep-modules`, `scaffold-exercises`, `setup-pre-commit`, `writing-fragments`, `writing-shape`, and `writing-beats`. Add `excludedSkills` to the Matt Pocock source in `upstreams.lock.json` so upstream refreshes do not re-import them. The library now contains 45 Skills; installed client copies change only on the next install.
+
 ## [0.10.0] - 2026-12-22
 
 - Refresh the manual `find-skills` and `agent-browser` imports on 2026-12-22. `find-skills` now requires explicit user confirmation before installing and treats search results as untrusted; `agent-browser` now treats page output as untrusted data. The local `find-skills` routing description is unchanged.

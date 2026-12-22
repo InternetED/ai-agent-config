@@ -206,9 +206,11 @@ if (options.overlaysOnly) {
     const compoundCommit = cloneAtRef(lock.sources["compound-engineering-plugin"].repository, options.compoundRef, compoundRoot);
 
     const mattDirectories = findSkillDirectories(path.join(mattRoot, "skills"));
+    const excludedNames = new Set(lock.sources["mattpocock-skills"].excludedSkills ?? []);
+    const importedDirectories = mattDirectories.filter((directory) => !excludedNames.has(path.basename(directory)));
     const seen = new Set();
     const candidates = [];
-    for (const source of mattDirectories) {
+    for (const source of importedDirectories) {
       const name = path.basename(source);
       if (protectedLocalNames.has(name)) fail(`Upstream skill '${name}' conflicts with a locally maintained skill`);
       if (seen.has(name)) fail(`Matt Pocock's repository contains duplicate skill name '${name}'`);
@@ -230,8 +232,9 @@ if (options.overlaysOnly) {
     else {
       console.log("Upstream changes detected:");
       for (const candidate of changed) console.log(`  update  ${candidate.name} (${candidate.source})`);
-      for (const name of removed) console.log(`  remove  ${name} (removed from mattpocock/skills)`);
+      for (const name of removed) console.log(`  remove  ${name} (${excludedNames.has(name) ? "excluded locally" : "removed from mattpocock/skills"})`);
     }
+    if (excludedNames.size > 0) console.log(`Excluded by upstreams.lock.json: ${[...excludedNames].join(", ")}`);
     console.log("Durable local skills are protected and are never overwritten.");
     console.log("disable-model-invocation is passed through from upstream; overlays/ may re-assert local keys after apply.");
 
@@ -252,7 +255,7 @@ if (options.overlaysOnly) {
         lock.updatedAt = new Date().toISOString().slice(0, 10);
         lock.sources["mattpocock-skills"].commit = mattCommit;
         lock.sources["mattpocock-skills"].skills = currentMattSkills;
-        lock.sources["mattpocock-skills"].skillPaths = Object.fromEntries(mattDirectories.map((directory) => [
+        lock.sources["mattpocock-skills"].skillPaths = Object.fromEntries(importedDirectories.map((directory) => [
           path.basename(directory), path.relative(mattRoot, directory).split(path.sep).join("/"),
         ]));
         lock.sources["compound-engineering-plugin"].commit = compoundCommit;

@@ -97,6 +97,13 @@ function collectSourceProblems(packageRoot, skillNames) {
       problems.push(`source requires repository and pinned commit: ${id}`);
     }
     if (!["automatic", "manual"].includes(source.updatePolicy)) problems.push(`invalid source update policy: ${id}`);
+    if (source.excludedSkills !== undefined && (!Array.isArray(source.excludedSkills) || source.excludedSkills.some((name) => typeof name !== "string"))) {
+      problems.push(`excludedSkills must be an array of names: ${id}`);
+    } else {
+      for (const name of source.excludedSkills ?? []) {
+        if (skillNames.has(name)) problems.push(`excluded skill present: ${id}/${name}`);
+      }
+    }
     for (const name of source.skills) {
       register(name);
       if (!validPath(source.skillPaths[name])) problems.push(`source path missing or unsafe: ${id}/${name}`);

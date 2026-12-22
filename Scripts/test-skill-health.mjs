@@ -65,6 +65,12 @@ description: Demo. Use when testing health; Not for production.
   assert.equal(result.status, 1);
   assert.match(result.stderr, /duplicate skill provenance: demo/);
   delete provenance.localSkills.demo;
+  provenance.sources.external.excludedSkills = ["demo"];
+  writeProvenance();
+  result = runHealth(fixture);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /excluded skill present: external\/demo/);
+  delete provenance.sources.external.excludedSkills;
   provenance.sources.external.commit = "main";
   provenance.sources.external.skillPaths.demo = "../demo";
   writeProvenance();
