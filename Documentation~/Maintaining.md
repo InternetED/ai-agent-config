@@ -244,7 +244,11 @@ Never mass-delete. Prefer improve → overlay Not-for → stop promoting → loc
 
 ## Empty MCP catalog (packaging note)
 
-`Config/mcp.servers.json` may ship with `"servers": {}`. That is intentional: this
+The catalog currently ships `codegraph`. When upgrading it, change the pinned
+version in `Config/mcp.servers.json`, `Skills/codegraph/SKILL.md`, and `README.md`
+together; `npm test` rejects a mismatch.
+
+`Config/mcp.servers.json` may ship with `"servers": {}`. That is valid: this
 package is primarily a **skills** distribution. `npm run check` reporting
 `0 enabled MCP server(s)` is healthy, not a defect. Add servers when a consumer
 needs them; keep credential **names** in the manifest and credential **values**

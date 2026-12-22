@@ -42,7 +42,7 @@ never credentials.
 ## Skills 使用指南
 
 **不用記住所有 skill。先說清楚目標、目前的未知，以及這次要交付什麼。**
-下列指南依本庫目前 51 個 skills 整理；名稱連結指向各自的完整使用規則。
+下列指南依本庫目前 52 個 skills 整理；名稱連結指向各自的完整使用規則。
 Skills 可以組合：`implement` 管單一任務交付，過程可搭配 `tdd`、
 `code-review` 與驗證，不代表每次都要手動依序呼叫。
 
@@ -65,8 +65,8 @@ flowchart TD
 - **需求已收斂的大型功能**：`to-spec` 整理規格 → `to-tickets` 將已接受的規格拆成垂直切片 →
   每張用 `implement`，或整份用 `implement-spec` 協調。
 - **不知道選哪個**：請 `ask-matt` 建議最小流程。它目前是主要工程流程導覽，
-  不是完整的 51 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
-  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`。
+  不是完整的 52 個 skills 索引；已列入 `retro`、`wait-what`，尚未列入
+  `software-factory`、`chief-of-staff`、`loop-me`、`show-me`、`rtk`、`perfect-docs`、`unity-dev`、`codegraph`。
   這些特殊需求可直接點名；`find-skills` 則是找外部能力，不是選本庫流程。
 
 ### 怎麼提出請求
@@ -167,6 +167,7 @@ flowchart TD
 
 | Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
 | --- | --- | --- |
+| [codegraph](Skills/codegraph/SKILL.md) | 開始處理尚無 `.codegraph/` 的 Git 專案時，自動建立 CodeGraph 索引 | 不索引非 Git 資料夾、沒有程式碼的專案，或已聲明不使用的專案 |
 | [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `diagnosing-bugs` |
 
 只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
@@ -206,13 +207,14 @@ flowchart TD
 - `Config/mcp.servers.json` contains vendor-neutral MCP definitions.
 - `Scripts/sync.mjs` validates, generates, and installs both client formats.
 
-The package includes 51 Skills: engineering workflows migrated from the former
+The package includes 52 Skills: engineering workflows migrated from the former
 `ed-engineering` plugin, package management, Vercel discovery/browser automation,
 Anthropic visual-design guidance, HumanLayer's `show-me` visual explanations,
-Unity game development (`unity-dev`), plus optional RTK integration guidance.
+Unity game development (`unity-dev`), per-project CodeGraph indexing (`codegraph`), plus optional RTK
+integration guidance.
 It does not use a Codex plugin manifest or plugin installation lifecycle.
 
-All 51 Skills have provenance in `upstreams.lock.json`: source repository, exact
+All 52 Skills have provenance in `upstreams.lock.json`: source repository, exact
 upstream directory and commit for imports, or local origin for original Skills.
 Update policy distinguishes automatic refresh, manual reconciliation, and local
 maintenance. `npm run skill-health` enforces complete, unique source coverage.
@@ -231,6 +233,31 @@ records the CLI installation for restoration with `npx skills experimental_insta
 agent-browser CLI (`agent-browser skills get core`). Adding this Skill does not
 install that CLI or its browser runtime; see the upstream installation instructions
 at https://github.com/vercel-labs/agent-browser before using browser commands.
+
+### CodeGraph：每個專案的程式碼索引
+
+安裝本套件會同時設定 [CodeGraph](https://github.com/colbymchenry/codegraph)
+MCP server（固定版本、server 關閉遙測）與 `codegraph` Skill。要涵蓋這台電腦的所有專案，
+請用 user scope 安裝一次：
+
+```sh
+npx --yes github:InternetED/ai-agent-config --scope user
+```
+
+- **每台電腦一次**：上述安裝，之後重啟 Claude Code／Codex。
+- **每個專案（含每個 worktree）一次**：建立 `.codegraph/` 索引。Skill 會要求代理在
+  缺少索引時自動執行；這是代理指引，不是強制 hook。也可以自己在專案根目錄執行：
+
+  ```sh
+  npx -y @colbymchenry/codegraph@1.6.7 init --yes --local-only
+  ```
+
+- 索引只留在本機、不進 Git；MCP server 執行期間會自動同步。
+- 遙測關閉只涵蓋 MCP server；`init` 等 CLI 指令預設仍會送出匿名使用統計，
+  可設定環境變數 `CODEGRAPH_TELEMETRY=0` 全面關閉。
+- 某專案不想使用時，在其 `CLAUDE.md`／`AGENTS.md` 寫明不要使用 CodeGraph。
+- 若曾執行 `codegraph install` 或自行加入同名 MCP，安裝會因名稱衝突而中止；
+  請先移除既有的 `codegraph` MCP 設定再重試。
 
 ### Optional RTK integration
 

@@ -203,6 +203,13 @@ mcp_servers.local_docs.command = "keep-me"
   assert.equal(fs.existsSync(path.join(optionalRoot, "CLAUDE.md")), false);
   assert.equal(fs.existsSync(path.join(optionalRoot, "AGENTS.md")), false);
   assert.equal(fs.existsSync(path.join(optionalRoot, "RTK.md")), false);
+  const packageRoot = path.dirname(scriptDirectory);
+  const codegraphVersions = ["Config/mcp.servers.json", "Skills/codegraph/SKILL.md", "README.md"].flatMap((file) => {
+    const pins = [...fs.readFileSync(path.join(packageRoot, file), "utf8").matchAll(/@colbymchenry\/codegraph@(\d+\.\d+\.\d+)/g)].map((match) => match[1]);
+    assert.ok(pins.length > 0, `${file} must pin a CodeGraph version`);
+    return pins;
+  });
+  assert.equal(new Set(codegraphVersions).size, 1, `CodeGraph version pins differ: ${codegraphVersions.join(", ")}`);
   console.log("Integration tests passed: scoped installation, managed updates, conflict rejection, and preflight preservation.");
 } finally {
   const resolvedTemporaryHome = path.resolve(temporaryHome);

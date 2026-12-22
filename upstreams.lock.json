@@ -167,6 +167,15 @@
     }
   },
   "localSkills": {
+    "codegraph": {
+      "repository": "https://github.com/InternetED/ai-agent-config.git",
+      "path": "Skills/codegraph",
+      "updatePolicy": "local",
+      "references": [
+        "https://github.com/colbymchenry/codegraph"
+      ],
+      "note": "Locally authored indexing guidance verified with CodeGraph 1.6.7; not an imported Skill. Keep its pinned version equal to Config/mcp.servers.json."
+    },
     "ed-brainstorm": {
       "repository": "https://github.com/InternetED/ai-agent-config.git",
       "path": "Skills/ed-brainstorm",

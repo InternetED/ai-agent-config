@@ -1,5 +1,11 @@
 {
   "$schema": "./mcp.servers.schema.json",
   "schemaVersion": 1,
-  "servers": {}
+  "servers": {
+    "codegraph": {
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@colbymchenry/codegraph@1.6.7", "serve", "--mcp", "--no-telemetry"]
+    }
+  }
 }
