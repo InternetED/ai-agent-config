@@ -66,6 +66,9 @@ revisions live in `upstreams.lock.json` → `localSkills.unity-dev.references`.
 - CoplayDev/unity-mcp — `unity-mcp-skill` compile-then-console and screenshot
   verification practice; MIT.
 - Donchitos/Claude-Code-Game-Studios — `playtest-report` structure; MIT.
+- scenario-labs/skills — `scenario-unity-2d`, `scenario-unity-ui`, and `scenario-unity-mobile`
+  findings on UI scaling, layering, fonts, atlases, and safe areas; MIT. Changes: condensed
+  into symptom-to-fix gotchas; its toolkit, platformer, and pixel-art guidance are not used.
 
 ## Optional external tool: NVIDIA/skillspector
 

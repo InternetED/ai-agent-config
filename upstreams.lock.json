@@ -211,7 +211,10 @@
         "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/disciplines",
         "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/skills/workflows/prototype-fast",
         "https://github.com/CoplayDev/unity-mcp/tree/19b66ecef4ac3a9be22a7a62ea21accb975c39e7/unity-mcp-skill",
-        "https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills/playtest-report"
+        "https://github.com/Donchitos/Claude-Code-Game-Studios/tree/abc0de79d6ceb0b5d7aa693945849b3937afbe6a/.claude/skills/playtest-report",
+        "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-2d",
+        "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-ui",
+        "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-mobile"
       ],
       "note": "Locally written synthesis of selected ideas from the referenced Skills (Apache-2.0 and MIT); no upstream files are copied. Never overwrite from upstream."
     },

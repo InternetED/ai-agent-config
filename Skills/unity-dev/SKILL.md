@@ -44,5 +44,6 @@ Before finishing, remove debug probes, throwaway scenes, and captures written in
 ## References
 
 - [`references/subsystem-gotchas.md`](references/subsystem-gotchas.md) — lifecycle and async, physics, Input System, Animator, ScriptableObjects, Addressables and builds, save data. Read when touching one of these, or when something "never fires" or breaks "only in the build".
+- [`references/2d-and-ui.md`](references/2d-and-ui.md) — mixing uGUI and UI Toolkit, fonts and locales, sprite atlases, phone layout and safe area, hiding screens. Read when building or changing a screen, HUD, or sprite set, or when UI is mis-sized, mis-layered, missing glyphs, or costly while idle.
 - [`references/performance.md`](references/performance.md) — the measure-first frame-time loop and the Unity profiler path. Read for low FPS, stutter, GC spikes, hitches, memory growth, or any request to optimize.
 - [`references/feel-and-playtest.md`](references/feel-and-playtest.md) — juice timing, mechanic prototypes with a keep/kill verdict, and turning playtest notes into issues. Read when an action feels flat, a mechanic needs proving, or play observations arrive.
