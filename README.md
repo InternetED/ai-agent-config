@@ -165,7 +165,7 @@ flowchart TD
 | Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
 | --- | --- | --- |
 | [codegraph](Skills/codegraph/SKILL.md) | 開始處理尚無 `.codegraph/` 的 Git 專案時，自動建立 CodeGraph 索引 | 不索引非 Git 資料夾、沒有程式碼的專案，或已聲明不使用的專案 |
-| [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、2D 與 UI（uGUI／UI Toolkit、字型、圖集、手機版面）、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `diagnosing-bugs` |
+| [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、2D 世界（Sprite、排序、Tilemap、2D 物理、像素鏡頭、2D 光）、UI（uGUI／UI Toolkit、字型、手機版面）、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `diagnosing-bugs` |
 
 要確認玩家能否自己找路、失敗後繼續玩，或主動進入下一輪時，使用 `unity-dev` 的
 [關卡與核心循環驗證](Skills/unity-dev/references/feel-and-playtest.md#level-and-core-loop-validation)。

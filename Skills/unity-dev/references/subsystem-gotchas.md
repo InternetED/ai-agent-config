@@ -10,21 +10,23 @@ Symptom → cause → fix, one subsystem per heading. Read only the heading the 
 - **`async` keeps running after the object is destroyed.** Pass `destroyCancellationToken`; await each `Awaitable` only once (they are pooled).
 - **Physics jitters.** Read input in `Update`, apply forces and `MovePosition` in `FixedUpdate`; cameras follow in `LateUpdate`.
 
-## Physics
+## Physics (3D)
+
+For `Rigidbody2D` and 2D colliders read [2D physics and movement](2d-world.md#2d-physics-and-movement); the rules differ.
 
 - **No `OnCollisionEnter` on a `CharacterController`.** `Move` reports through `OnControllerColliderHit`; adding a Rigidbody does not change that.
-- **Triggers never fire.** One of the two colliders needs a rigidbody (2D: `Rigidbody2D` with `simulated` on); two static colliders never report. Kinematic-vs-kinematic and kinematic-vs-static report nothing under the default Contact Pairs Mode (2D: `useFullKinematicContacts`).
-- **Ground or line-of-sight ray stops early.** Queries hit triggers by default — pass `QueryTriggerInteraction.Ignore` (2D: `ContactFilter2D.useTriggers = false`). A 2D ray starting inside the player's own collider returns it: mask out the player layer.
+- **Triggers never fire.** One of the two colliders needs a Rigidbody; a kinematic one is enough. *Collision* messages are stricter: kinematic against kinematic or static reports none under the default Contact Pairs Mode.
+- **Ground or line-of-sight ray stops early.** Queries hit triggers by default; pass `QueryTriggerInteraction.Ignore`.
 - **Teleport skips collision.** Writing `transform.position` on a dynamic body bypasses the solver; same-frame queries see the old pose until `Physics.SyncTransforms()`.
 - **Fast objects tunnel.** Raise Collision Detection from `Discrete` (`Continuous Speculative` is cheapest broad cover), or cast along the path for bullets.
 - **Concave `MeshCollider` on a moving body** is not allowed; use Convex or compound primitives with one rigidbody on the root.
-- **Unity 6 renames:** `velocity` → `linearVelocity`, `drag` → `linearDamping`, `angularDrag` → `angularDamping` (warnings); `PhysicMaterial` → `PhysicsMaterial` (error).
+- **Unity 6 renames (3D and 2D bodies):** `velocity` → `linearVelocity`, `drag` → `linearDamping`, `angularDrag` → `angularDamping` (warnings); 3D `PhysicMaterial` → `PhysicsMaterial` (error).
 
 ## Input System
 
 - **No input at all.** Active Input Handling excludes the new system, or the action map was never enabled — only project-wide actions and `PlayerInput`'s default map start enabled.
 - **Gameplay fires under a menu.** Project-wide actions enable every map at startup; disable the ones the current state does not own.
-- **Presses missed or doubled.** Buttons are edges: use `performed` or `WasPressedThisFrame()`, read in `Update`, never in `FixedUpdate`.
+- **Presses missed or doubled.** Buttons are edges: use `performed` or `WasPressedThisFrame()`, read in `Update` and stored for `FixedUpdate`; reading them there loses most presses at high frame rates. (Reverse this only if Update Mode is *Process Events in Fixed Update*.)
 - **`InvalidOperationException` about `UnityEngine.Input`.** Legacy `Input.Get*` code under new-only handling; port it, or set handling to Both while migrating.
 
 ## Animator
@@ -35,6 +37,13 @@ Symptom → cause → fix, one subsystem per heading. Read only the heading the 
 - **Character slides or will not move.** Root motion and scripted movement are both driving it; pick one.
 - **`CrossFade` too slow.** Its duration is normalized; `CrossFadeInFixedTime` takes seconds.
 - **Pooled character restarts its animation.** Deactivation resets the Animator; set `keepAnimatorStateOnDisable` or reset parameters on reuse.
+
+## Audio
+
+- **The volume slider does nothing until the very end.** Mixer volume is in decibels: `Mathf.Log10(Mathf.Max(v, 0.0001f)) * 20`.
+- **Saved volume is ignored at startup.** Call `AudioMixer.SetFloat` from `Start` or later; `Awake` and `OnEnable` are too early. It returns false when the parameter is not exposed.
+- **Music costs tens of MB.** Decompress On Load expands Vorbis about tenfold. Use Streaming for music, and Decompress On Load with ADPCM or PCM for short, frequent effects.
+- **Silent on the web until the first click.** Browsers block autoplay; start music from the first input.
 
 ## ScriptableObjects
 
@@ -58,6 +67,8 @@ Symptom → cause → fix, one subsystem per heading. Read only the heading the 
 - **Version every save from day one** and migrate step by step; the first patch otherwise turns old saves into guesswork.
 - **Persist plain data**, not engine objects, instance IDs, or hierarchy paths — a rename breaks every old save.
 - **Write atomically**: temp file, then replace, keeping a `.bak`; an in-place write corrupts on crash.
-- **Use `Application.persistentDataPath`**; the install folder can be read-only and is replaced by updates.
+- **Use `Application.persistentDataPath`**; the install folder can be read-only and is replaced by updates. On desktop the path contains Company and Product Name, so renaming either orphans every save.
+- **Play Mode damaged a real save.** The Windows Editor and the Windows player share that path. Point tests and automated Play runs at a separate file, and never clear the folder.
+- **Web saves vanish on reload.** Files reach IndexedDB only after a sync: set `autoSyncPersistentDataPath: true` in the web template's config, or call `JS_FileSystem_Sync()` after writing.
 - **Serialize locale-invariant** (JSON or `CultureInfo.InvariantCulture`); hand-built text writes comma decimals in some locales.
 - **A client save is player-controlled**; it is never the authority for online or economy state.

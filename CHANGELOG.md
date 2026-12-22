@@ -4,6 +4,8 @@
 
 - Extend `unity-dev` with on-device release QA: verify fresh installs, upgrades that preserve player progress, and recovery from interruptions on the actual release candidate. Report untested device coverage and require approval before rollout.
 - Extend `unity-dev` playtesting with greybox level and core-loop validation. Observe whether uncoached players find the goal, recover from failure, and start the next cycle; revise the first point where progress stops and retest with fresh players.
+- Add a `2d-world.md` reference to `unity-dev` covering project setup, sprite import and atlases, sorting, tilemaps, 2D physics and movement, pixel-art cameras, 2D lights, and sprite animation. Claims were checked against the Unity 6.3 docs, and the marked ones reproduced in a test project. `2d-and-ui.md` becomes `ui.md`, and its atlas section moves to the new file.
+- Correct the `unity-dev` trigger guidance: kinematic bodies do fire triggers against kinematic and static colliders; only collision messages are withheld. Add audio, web-save, shared Editor/player save path, HUD tap-through, YAML-merge, and auto-property serialization gotchas, and let the Skill trigger when a new Unity game is started.
 
 ## [0.11.0] - 2026-12-22
 

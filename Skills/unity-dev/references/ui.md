@@ -1,4 +1,4 @@
-# 2D art and UI gotchas
+# UI gotchas
 
 Symptom → cause → fix, one topic per heading. Read only the heading the change touches. Checked against Unity 6.3 (URP 17.3, uGUI 2.0); verify API names in the project's own version first. Figures marked † come from a third party's Editor runs: use them to choose what to measure, and quote only numbers from this project.
 
@@ -6,7 +6,10 @@ Symptom → cause → fix, one topic per heading. Read only the heading the chan
 
 - **Which system for a new screen?** Follow the neighbouring screens. Switch only for a hard need: uGUI for Animation Clips, Timeline, or Scene-view authoring; UI Toolkit for data binding, USS transitions, or right-to-left text. Split by screen rather than inside one.
 - **A popup draws under the HUD, or taps reach the wrong layer.** `Canvas.sortingOrder` and `PanelSettings.sortingOrder` rank against each other, and a tie falls to hierarchy or load order. Give every layer of both systems a distinct value from one table. Several `UIDocument`s sharing a `PanelSettings` are one panel, ordered among themselves by `UIDocument.sortingOrder`.
-- **UI ignores input once both systems are present.** The scene needs exactly one `EventSystem`, with the module that matches Active Input Handling (`InputSystemUIInputModule` for the Input System). Additively loaded UI scenes often bring a second one.
+- **UI ignores input once both systems are present.** The scene needs exactly one `EventSystem`, with the module that matches Active Input Handling (`InputSystemUIInputModule` for the Input System). Additively loaded UI scenes often bring a second one. (UI Toolkit alone needs none.)
+- **The HUD swallows taps meant for the world.** Every full-screen or layout container catches the pointer, even when invisible. UI Toolkit: `picking-mode="Ignore"` on each such element, including the template *instance* that wraps it. uGUI: Raycast Target off on everything but controls.
+- **A tap on a button also acts in the world.** Poll the action in `Update` and skip it when `EventSystem.current.IsPointerOverGameObject()`; with an EventSystem in the scene this covers both UI systems. Inside an input callback it reports last frame's state.
+- **A UI Toolkit label stays empty although the data is set.** A bound C# property needs `[CreateProperty]`; `[SerializeField]` does not make a property bindable.
 - **Keyboard or gamepad focus is stuck after a popup.** Focus crosses through the EventSystem: `SetSelectedGameObject` into uGUI, `element.Focus()` back into UI Toolkit.
 - **The two systems differ in size with identical settings.** `Match` blends logarithmically in `CanvasScaler` and linearly in `PanelSettings`. At a fractional Match they diverge whenever the screen's aspect ratio differs from the reference; compare captures at each target aspect, then tune each system separately.
 - **UI is tiny in portrait.** A landscape reference with Match 0 scales a 1080 × 1920 phone to 0.56. Use a reference in the game's main orientation; a single layout serving both orientations starts from Match 0.5.
@@ -17,14 +20,6 @@ Symptom → cause → fix, one topic per heading. Read only the heading the chan
 - **A glyph check reports false misses.** Dynamic font assets add characters on demand: call `TMP_FontAsset.HasCharacters` with `searchFallbacks` and `tryAddCharacter` true. That call can write to the font asset; keep the change out of the commit.
 - **Text filled from code keeps the old language.** Drop-downs, formatted strings, and cached labels must refill on the locale-changed event; subscribe and unsubscribe symmetrically.
 - **Translated text clips.** Let containers size to content, and test the longest locale.
-
-## Sprite atlases
-
-- **"The atlas did nothing."** Under URP the SRP Batcher already keeps sprite SetPass calls low, so batch counts may not move. Judge an atlas by textures in use and texture memory. uGUI, and sprites on shaders the SRP Batcher cannot handle, do gain batches.
-- **Memory went up.** Referencing one sprite loads its whole page. Group by what is on screen or loaded together (per screen, per mini-game), not by art folder. With Addressables, check that an atlas and its source sprites do not land in several bundles.
-- **Bleeding or rotated UI icons.** Turn off Allow Rotation and Tight Packing on UI atlases.
-- **Blurry or oversized pages.** Leave sources uncompressed and compress once, on the atlas, per platform. Turn Read/Write off on packed sources.
-- **Finding problems (6.3).** Window > Analysis > Sprite Atlas Analyzer (2D Tooling package) lists extra pages, wasted space, and compressed sources. It cannot judge grouping.
 
 ## Phone screens
 

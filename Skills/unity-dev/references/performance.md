@@ -19,8 +19,9 @@ With a connected Editor, the pipeline's diagnostics commands cover the Profiler 
 ## Recurring Unity fixes
 
 - **GC spikes (periodic hitches).** Steady-state target is 0 B GC allocated per frame: `NonAlloc` physics queries with preallocated buffers, cached `WaitForSeconds`, cached component and `Find*` results, no LINQ or string building in `Update`.
-- **Instantiate/Destroy churn.** Pool and prewarm at load; reset velocity, timers, Animator parameters, and event subscriptions on release.
+- **Instantiate/Destroy churn.** Pool and prewarm at load; reset timers, Animator parameters, tweens, and event subscriptions on release, and call `TrailRenderer.Clear()` after repositioning or the trail streaks across the screen.
 - **Draw calls.** Atlas and share materials. Under URP/HDRP the SRP Batcher takes precedence over GPU instancing for compatible shaders — confirm in the Frame Debugger; for many identical meshes consider the GPU Resident Drawer. Bake static lighting; cut overlapping transparent layers (overdraw).
+- **2D scene is GPU-bound on phones.** Usually overdraw: sprites are transparent, so every stacked layer is shaded. Use Tight sprite meshes rather than Full Rect for large art with empty margins, merge static background layers, disable full-screen fades and overlays once they are invisible, and shrink additive particles. Then check [2D lights](2d-world.md#2d-lights) and tilemap mode (*Chunk* bypasses the SRP Batcher).
 - **First-use hitch** when an effect or enemy first appears: shader/PSO compilation. Warm variants at load (shader variant collections; on Unity 6, PSO tracing and warming).
 - **Mobile thermal throttling.** Fine for two minutes, then drops: compare frame time at the start and end of a 15-minute device session; cap the frame rate and keep 20–30 % headroom.
 - **Optimize what survived.** Profile a mechanic after it is kept, not while it is still a prototype.
