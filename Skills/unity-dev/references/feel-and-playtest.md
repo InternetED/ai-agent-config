@@ -6,10 +6,12 @@ Pick the section that matches the question: how an action feels, whether a verb 
 
 Feedback sells an action through several small, brief, exaggerated responses fired together on one event. It sits on top of a working mechanic and never changes the simulation.
 
+- **Fix control before adding juice.** "Floaty", "unresponsive", or "it ate my jump" is a simulation problem: tune acceleration, jump height, and fall gravity, then add coyote time, a jump buffer (try about 0.1 s each), and a shorter jump on early release. Feedback cannot hide it.
 - **Hook discrete events** (`Hit`, `Landed`, `PickedUp`, `Died`) — add a C# event if the mechanic has none — and route them through one `Feedback(tier, position)` entry so the whole game stays proportional.
 - **Tiers.** Small (footstep, coin): a sound, maybe a tiny shake, no hit-stop. Medium (hit, landing): shake, ~0.05 s hit-stop, a few particles, a flash. Large (crit, death, boss hit): strong shake, 0.10–0.15 s hit-stop, a burst, zoom or number pop. Hit-stop and shake are the strongest and most abused; keep them for impacts.
 - **Shake the camera**, never the body: drive Cinemachine noise amplitude from `trauma²` decaying over time, or an impulse source/listener for one-off hits. Moving the body desyncs collision and aim.
-- **Hit-stop in real time.** Scale `Time.timeScale` and restore after `WaitForSecondsRealtime` — `WaitForSeconds` never finishes near 0. When hits overlap, only the newest stop restores time (keep an id). Shake decay and UI tweens use `Time.unscaledDeltaTime`. `timeScale` does not slow audio, so keep freezes short; buffer input through them.
+- **Hit-stop in real time.** Scale `Time.timeScale` and restore after `WaitForSecondsRealtime` — `WaitForSeconds` never finishes near 0. When hits overlap, only the newest stop restores time (keep an id). Run it on an object that outlives the hit, since disabling a pooled enemy kills its coroutine and leaves time slow, and restore to 0 if the game was paused meanwhile (both reproduced). Shake decay and UI tweens use `Time.unscaledDeltaTime`. `timeScale` does not slow audio, so keep freezes short; buffer input through them. Cinemachine impulses also run on scaled time, so a shake fired with a hit-stop nearly vanishes; set `CinemachineImpulseManager.Instance.IgnoreTimeScale = true` (reproduced on 3.1.8).
+- **White hit-flash on a sprite.** `SpriteRenderer.color` multiplies, so setting it to white changes nothing. Swap to a solid-colour material or drive a flash amount in a [sprite shader](2d-world.md#materials-shaders-and-effects).
 - **Return to rest exactly.** Every effect ends at its rest value; kill the previous tween on a property before retriggering.
 - **Ease what moves.** Overshoot for pops, ease-out for settling, ease-in only for anticipation.
 - **Accessibility settings:** shake strength 0–100 %, reduce flashing (bright flashes at most three per second), reduce camera motion.
@@ -17,7 +19,7 @@ Feedback sells an action through several small, brief, exaggerated responses fir
 
 ## Mechanic prototype
 
-Use with `prototype` when the design question is "is this verb fun?". The output is a **verdict** — keep, kill, or retune — not code.
+Use with `prototype` when the design question is "is this verb fun?"; this section replaces its HTML and web-route formats. The output is a **verdict** — keep, kill, or retune — not code.
 
 - **Brief first**, confirmed with the user: one question, the core verb, a keep-if signal, a kill-if signal, a timebox. Two questions means two prototypes.
 - **Contain it** in `Assets/_Prototypes/<idea>/` with its own `.asmdef` that the game assemblies do not reference, or on a throwaway branch.

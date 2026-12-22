@@ -97,6 +97,7 @@ Discoverability pointers for skills that live in this authority repo alongside t
 
 - **`/ed-brainstorm`**: explicit brainstorm of an ambiguous idea into agreed decisions before `to-spec`. User-invoked / explicit ask only.
 - **`/verification-before-completion`**: evidence gate before any complete/fixed/passing claim, commit, or PR.
+- **`/unity-dev`**: anything inside a Unity game, alongside whichever flow step is running. A "is this mechanic fun?" prototype follows its rules, not `/prototype`'s web formats.
 - **`/security-review`**: OWASP-oriented security pass over a diff (auth, input, secrets) — not a substitute for `/code-review`.
 - **`/ce-commit`**: local commit with a clear message; no push/PR.
 - **`/manage-ai-agent-config`**: edit `Skills/` or `Config/mcp.servers.json` in this authority repo only.
