@@ -6,6 +6,7 @@ Symptom → cause → fix, one subsystem per heading. Read only the heading the 
 
 - **Cross-object wiring is flaky.** All `Awake` calls finish before any `Start`, but order among `Awake`s (or among `Start`s) is undefined. Cache own components in `Awake`, wire to other objects in `Start`.
 - **Handlers run twice / leak.** Subscribe in `OnEnable`, unsubscribe in `OnDisable` — symmetric, every time. Static events and `ScriptableObject` channels outlive scenes and hold dead listeners.
+- **A component added at runtime does nothing.** `Reset()` runs only when a component is added in Edit mode, so package components that set their defaults there start zeroed: a `CinemachineImpulseListener` added in Play mode has Gain and Channel Mask 0 (3.1.8). Put such components in a prefab or scene, or set every field.
 - **Coroutine stopped unexpectedly.** `SetActive(false)` kills a GameObject's coroutines; `enabled = false` on the component does not. Keep the `Coroutine` handle and stop it in `OnDisable`; restart in `OnEnable`.
 - **`async` keeps running after the object is destroyed.** Pass `destroyCancellationToken`; await each `Awaitable` only once (they are pooled).
 - **Physics jitters.** Read input in `Update`, apply forces and `MovePosition` in `FixedUpdate`; cameras follow in `LateUpdate`.

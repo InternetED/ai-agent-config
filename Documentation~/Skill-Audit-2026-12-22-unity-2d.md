@@ -13,6 +13,8 @@ Reading the text found fewer problems than following it. Later rounds built a ga
 | Side-view platformer (tilemap, jump, coin, damage zone, HUD, save) | The player fell through the floor twice, with no error: a composite collider saved empty, then a zero-size box collider. Both are now covered. |
 | Top-down scene (flipbook Animator, Y-sort, Cinemachine confiner, UI Toolkit HUD, uGUI pause button, global light) | Worked first time; no change. |
 | Portrait puzzle (touch tap and drag on sprites, atlas, particles, additive scene, Android build) | Played correctly first time. The APK built without errors but held only 32-bit code, which Google Play does not accept. Now covered. |
+| Arena shooter (pooled bullets with trails, hit-stop, shake, white flash) | Bullets, pooling and flash worked. Camera shake was silent: components added at runtime skip `Reset`, and hit-stop slowed the impulse. Both are now covered. |
+| Farm grid (dig and restore tiles, tile save, day and night light) | Worked first time; no change. |
 
 ## Decisions
 
