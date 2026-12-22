@@ -35,15 +35,24 @@ A second review found two correct lines that failed together, so tasks needing t
 | Followed together | What broke | Now covered in |
 | --- | --- | --- |
 | Tap a sprite through `Physics2DRaycaster` + skip world taps over UI | Taps over any 2D collider were skipped; a camera-bounds trigger also blocked the sprite. An Event Mask limited to tappable sprites gave the right answer for uGUI, UI Toolkit, plain colliders, sprites, and empty ground, by mouse and simulated touch. | `2d-world.md`, `ui.md` |
-| One-way platform + cast ground check | Grounded while rising through the platform | `2d-world.md` |
-| One-way platform + merged tilemap | Effector ignored unless enabled on the composite | `2d-world.md` |
-| Zero gravity on slopes + vertical platform | Player lost contact in about half the steps | `2d-world.md` |
+| One-way platform + cast ground check | Grounded while rising through the platform | `platformer-controller.md` |
+| One-way platform + merged tilemap | Effector ignored unless enabled on the composite | `platformer-controller.md` |
+| Zero gravity on slopes + vertical platform | Player lost contact in about half the steps | `platformer-controller.md` |
 | Enter/Exit damage zone + merged tilemap | Exit sent while the player was still inside | `2d-world.md` |
 | Size from aspect ratio + Cinemachine | Camera size overwritten | `2d-world.md` |
 | `Rigidbody2D.position` teleport + `TrailRenderer.Clear()` | Trail still streaked | `performance.md` |
 | Hit-stop + pooled enemy, or + pause | Time stayed slow, or the pause ended | `feel-and-playtest.md` |
 
 - **Tile seams, corrected:** a frictionless box walked 12 setups without a snag, but a sweep of 120 walking setups (size, speed, gravity, friction) snagged in 41, mostly with default friction. The same 120 over a merged composite snagged in none. Landing is not required, and one clean run proves nothing.
+
+## One controller instead of line fixes
+
+A third review showed two of those fixes were themselves wrong: "not moving up" refused every uphill jump, and a merged one-way platform with Outlines geometry caught the player inside it. Ground check, slopes, one-way platforms, moving platforms, and wall friction are now one script and setup in `platformer-controller.md`. The test extracts the script from that file and runs it unchanged.
+
+- **Matrix:** about 30,700 checks on 6000.3.30f1: slopes of 0, 15, 27, 45, and 55 degrees (single polygon and merged, both geometry types), one-way platforms, platforms moving six ways, walls, corners, ceilings, ledges, sleep, drop-through, and random play, for two boxes and a capsule at 100, 50, and 30 physics steps per second. A shorter run used the normal game loop.
+- **Capsule:** passed everything except the cases the reference warns against (Outlines, Surface Arc 180, a platform that moves after the player or by `MovePosition`, ground steeper than 60 degrees, fast tilting).
+- **Boxes:** also failed 9 checks: stuck at a slope's foot, a hop off a 55 degree crest, a small hop in a wall corner. Hence the capsule advice.
+- **Rule for next time:** when a fix touches movement, change the script and rerun the whole matrix; do not edit one sentence.
 
 ## Decisions
 
