@@ -24,9 +24,26 @@ The last two rows were the two consecutive clean rounds before the review below.
 
 - **Wrong claim:** "a 6000.3 project defaults to Mono and ARMv7". The first test project was made by unpacking the 2D template archive by hand. That archive still stores Mono and ARMv7; creating a project through Unity rewrites them to IL2CPP and ARM64. `unity projects create` on 6000.3.30f1 confirmed it.
 - **Missed requirement:** Google Play takes new apps only as an App Bundle, and `buildAppBundle` starts off.
-- **Recheck:** the probe tests were run again in a project made with `unity projects create`. The 2D, rendering, input, and serialization claims held. Four lines changed: importing the TextMeshPro resources in batch mode with `-quit` silently does nothing; `InputSystem.actions` only *can* be null after a fixture test; tile seams catch a box mainly when it lands while moving; and serialized fields do bind in UI Toolkit without `[CreateProperty]`.
+- **Recheck:** the probe tests were run again in a project made with `unity projects create`. The 2D, rendering, input, and serialization claims held. Four lines changed: importing the TextMeshPro resources in batch mode with `-quit` silently does nothing; `InputSystem.actions` only *can* be null after a fixture test; tile seams can catch a box (when and how often was still wrong here; see the next section); and serialized fields do bind in UI Toolkit without `[CreateProperty]`.
 - **Also fixed:** the pooling line had lost its velocity reset, which 3D bodies need, the tilemap line read as advice against *Chunk*, and the release reference did not point to the store and signing traps.
 - **Rule for next time:** test defaults only in a project created by the Hub or `unity projects create`, and run a probe alone before believing a negative result; scenes left by earlier tests changed three outcomes here.
+
+## Pairs of advice that broke each other
+
+A second review found two correct lines that failed together, so tasks needing two or more references were walked again and the doubtful pairs reproduced in the same kind of project.
+
+| Followed together | What broke | Now covered in |
+| --- | --- | --- |
+| Tap a sprite through `Physics2DRaycaster` + skip world taps over UI | Taps over any 2D collider were skipped; a camera-bounds trigger also blocked the sprite. An Event Mask limited to tappable sprites gave the right answer for uGUI, UI Toolkit, plain colliders, sprites, and empty ground, by mouse and simulated touch. | `2d-world.md`, `ui.md` |
+| One-way platform + cast ground check | Grounded while rising through the platform | `2d-world.md` |
+| One-way platform + merged tilemap | Effector ignored unless enabled on the composite | `2d-world.md` |
+| Zero gravity on slopes + vertical platform | Player lost contact in about half the steps | `2d-world.md` |
+| Enter/Exit damage zone + merged tilemap | Exit sent while the player was still inside | `2d-world.md` |
+| Size from aspect ratio + Cinemachine | Camera size overwritten | `2d-world.md` |
+| `Rigidbody2D.position` teleport + `TrailRenderer.Clear()` | Trail still streaked | `performance.md` |
+| Hit-stop + pooled enemy, or + pause | Time stayed slow, or the pause ended | `feel-and-playtest.md` |
+
+- **Tile seams, corrected:** a frictionless box walked 12 setups without a snag, but a sweep of 120 walking setups (size, speed, gravity, friction) snagged in 41, mostly with default friction. The same 120 over a merged composite snagged in none. Landing is not required, and one clean run proves nothing.
 
 ## Decisions
 

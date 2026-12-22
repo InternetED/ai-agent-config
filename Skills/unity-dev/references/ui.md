@@ -8,7 +8,7 @@ Symptom → cause → fix, one topic per heading. Read only the heading the chan
 - **A popup draws under the HUD, or taps reach the wrong layer.** `Canvas.sortingOrder` and `PanelSettings.sortingOrder` rank against each other, and a tie falls to hierarchy or load order. Give every layer of both systems a distinct value from one table. Several `UIDocument`s sharing a `PanelSettings` are one panel, ordered among themselves by `UIDocument.sortingOrder`.
 - **UI ignores input once both systems are present.** The scene needs exactly one `EventSystem`, with the module that matches Active Input Handling (`InputSystemUIInputModule` for the Input System). Additively loaded UI scenes often bring a second one. (UI Toolkit alone needs none.)
 - **The HUD swallows taps meant for the world.** Every full-screen or layout container catches the pointer, even when invisible. UI Toolkit: `picking-mode="Ignore"` on each such element, including the template *instance* that wraps it. uGUI: Raycast Target off on everything but controls.
-- **A tap on a button also acts in the world.** Poll the action in `Update` and skip it when `EventSystem.current.IsPointerOverGameObject()`; with an EventSystem in the scene this covers both UI systems. Inside an input callback it reports last frame's state.
+- **A tap on a button also acts in the world.** Poll the action in `Update` and skip it when `EventSystem.current.IsPointerOverGameObject()`; with an EventSystem in the scene this covers both UI systems. If the camera has a `Physics2DRaycaster`, it is also true over every collider in that raycaster's Event Mask, walls included; limit the mask to [tappable sprites](2d-world.md#2d-physics-and-movement) ✔. Inside an input callback it reports last frame's state.
 - **A UI Toolkit label stays empty although the data is set.** Public and `[SerializeField]` fields bind as they are, but a C# property needs `[CreateProperty]`.
 - **Keyboard or gamepad focus is stuck after a popup.** Focus crosses through the EventSystem: `SetSelectedGameObject` into uGUI, `element.Focus()` back into UI Toolkit.
 - **The two systems differ in size with identical settings.** `Match` blends logarithmically in `CanvasScaler` and linearly in `PanelSettings`. At a fractional Match they diverge whenever the screen's aspect ratio differs from the reference; compare captures at each target aspect, then tune each system separately.
@@ -37,7 +37,7 @@ Symptom → cause → fix, one topic per heading. Read only the heading the chan
 
 | Method | While hidden | Use for |
 |---|---|---|
-| `opacity: 0`, off-screen | full render cost | blinking, short fades |
+| `opacity: 0`, off-screen | full render cost; `opacity: 0` still takes taps ✔ | blinking, short fades |
 | `display: none` | no rendering; bindings still update | tabs, short absences |
 | `RemoveFromHierarchy()` | nothing; costliest to show again, and bindings catch up on re-insert | screens closed for minutes |
 
