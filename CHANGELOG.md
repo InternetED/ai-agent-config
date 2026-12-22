@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-22
+
 - Refresh the manual `find-skills` and `agent-browser` imports on 2026-12-22. `find-skills` now requires explicit user confirmation before installing and treats search results as untrusted; `agent-browser` now treats page output as untrusted data. The local `find-skills` routing description is unchanged.
 - Refresh the automatic upstream sources on 2026-12-22. Follow the upstream rename of `chief-of-staff` to `ea`, and keep `setup-pre-commit` as a local Skill after its upstream removal. Reconcile the upstream body changes into the localized overlays (including code review of uncommitted work, tdd mock drift, dated handoffs, and wayfinder completion rules) while keeping the local commit and draft-PR gates. The library still contains 52 Skills; installed client copies remain unchanged.
 - Add the pinned CodeGraph 1.6.7 MCP server (telemetry off) as the first shared MCP definition, and a local `codegraph` Skill that has agents build a missing per-repository index. Installation stops on an existing unmanaged `codegraph` MCP entry. The library now contains 52 Skills; installed client copies remain unchanged.
