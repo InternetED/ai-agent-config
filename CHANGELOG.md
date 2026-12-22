@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Extend `unity-dev` with on-device release QA: verify fresh installs, upgrades that preserve player progress, and recovery from interruptions on the actual release candidate. Report untested device coverage and require approval before rollout.
+
 ## [0.11.0] - 2026-12-22
 
 - Add a `2d-and-ui.md` reference to the local `unity-dev` Skill: mixing uGUI and UI Toolkit, fonts and locales, sprite atlases, phone layout and safe areas, and the cost of hidden screens. Ideas are synthesized from scenario-labs/skills (MIT); no upstream files or scripts are imported.
