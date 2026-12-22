@@ -16,6 +16,7 @@ Symptom → cause → fix, one topic per heading. Read only the heading the chan
 
 ## Fonts and localization
 
+- **TextMeshPro text created by a script is invisible in a new project.** Its font is null until TMP Essential Resources are imported ✔ (6000.3.30f1). Call `TMP_PackageResourceImporter.ImportResources(true, false, false)`, let the import finish, and create the text in a later Editor call.
 - **Boxes or missing CJK glyphs in one system only.** TextMeshPro fallbacks do not reach UI Toolkit. Set TMP's in the font asset or TMP Settings, and UI Toolkit's in its own font asset or the Text Settings asset assigned on `PanelSettings`. Check every locale's strings in both systems.
 - **A glyph check reports false misses.** Dynamic font assets add characters on demand: call `TMP_FontAsset.HasCharacters` with `searchFallbacks` and `tryAddCharacter` true. That call can write to the font asset; keep the change out of the commit.
 - **Text filled from code keeps the old language.** Drop-downs, formatted strings, and cached labels must refill on the locale-changed event; subscribe and unsubscribe symmetrically.

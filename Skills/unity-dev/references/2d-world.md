@@ -71,10 +71,17 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 - **Confiner 2D ignores a change.** It caches: call `InvalidateLensCache()` after a zoom and `InvalidateBoundingShapeCache()` after editing the shape. For a composite bounding shape use Is Trigger, a Static body, and Polygons geometry.
 - **Example code does not compile.** Cinemachine 3 renamed the namespace to `Unity.Cinemachine` and `CinemachineVirtualCamera` to `CinemachineCamera`; check the installed major version.
 
+## Materials, shaders, and effects
+
+- **A particle, line, or trail built from code is magenta.** `AddComponent` leaves its material empty ✔ (a `SpriteRenderer` gets Sprite-Lit-Default). Assign one that uses `Universal Render Pipeline/2D/Sprite-Unlit-Default` or a URP particle shader.
+- **A custom sprite shader ignores `flipX` and `SpriteRenderer.color`.** Once its properties sit in the `UnityPerMaterial` CBUFFER, Unity stops baking both into the vertices ✔. Start from a Sprite Unlit or Sprite Lit Shader Graph, or copy the vertex function of URP's `Shaders/2D/Sprite-Unlit-Default.shader` (`UnityFlipSprite`, `unity_SpriteColor`). A pass tagged only `UniversalForwardOnly` does not show under the 2D Renderer ✔; tag it `Universal2D`.
+- **Bloom, vignette, or colour grading does nothing.** The 2D template's camera has Post Processing off ✔. Turn it on in the camera as well as adding a Volume.
+
 ## 2D lights
 
 - **Everything went black after adding a light.** With no 2D light at all, lit sprites draw at full brightness; once one exists, anything it does not reach is black ✔. Add a Global Light 2D for ambient.
 - **One layer is black, perhaps only in some scenes.** Lights store a list of target Sorting Layers. A layer added later joins only the lights loaded in the Editor at that moment; lights in closed scenes keep the old list ✔. After adding a Sorting Layer, open each lit scene and light prefab and add it.
+- **"More than one global light on layer …".** Only one Global Light 2D counts per Sorting Layer and blend style, and extra ones add nothing ✔. With additively loaded scenes, keep it in one scene that stays loaded.
 - **A sprite ignores lights.** Its material is not Sprite-Lit; Built-in sprite materials do not react.
 - **Lighting is slow.** Every distinct set of lights per Sorting Layer, and every blend style, costs another light texture. Align Target Sorting Layers (Window > 2D > Light Batching Debugger), keep to one or two blend styles, and lower Render Scale on the Renderer 2D asset.
 
