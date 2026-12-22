@@ -40,6 +40,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 
 - **The level falls when Play starts.** Adding a `CompositeCollider2D` adds a **Dynamic** `Rigidbody2D` ✔. Set it to Static.
 - **The composite merged nothing.** Set the `TilemapCollider2D`'s Composite Operation to Merge; the default is None ✔. (Before 2023.1: *Used By Composite*.)
+- **Everything falls through a level a script built.** A composite saves its merged paths and does not rebuild them on load, so painting and saving in one Editor call stores an empty floor ✔. Call `ProcessTilemapChanges()` on the `TilemapCollider2D` before `SaveScene`, and check that the composite's `pathCount` is above 0.
 - **A box-shaped character sticks on flat ground.** It catches on the seams between separate tile colliders. Merging them in a composite removed every snag in a test; a capsule alone only reduced them ✔.
 - **`OverlapPoint` inside solid ground returns nothing.** Composite geometry defaults to Outlines, which is hollow; choose Polygons when "inside" matters ✔.
 - **Thin lines flicker between tiles.** Texture sampling picks up neighbouring pixels or the background. Pack the tiles in a sprite atlas with padding, use Point filtering for pixel art, and keep the camera on whole pixels (below).
@@ -51,6 +52,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 
 - **Choose the body by who decides the motion.** Dynamic: set `linearVelocity`, and the solver stops it at walls. Kinematic: `MovePosition` passes straight through static walls ✔, so use `Rigidbody2D.Slide` or cast first. Never move either through `Transform`.
 - **`Slide` eats the jump.** Its default `surfaceAnchor` (0, −1) pulls the body back to ground: a jump reached 1.01 units instead of 2.24 ✔. Set it to zero while rising. `Slide` also applies its own `gravity`, so do not add gravity twice.
+- **An object built from code collides with nothing.** `BoxCollider2D` sizes itself from the `SpriteRenderer` when added; with no sprite assigned yet it is 0.0001 wide, in the Editor and at runtime ✔. Assign the sprite first, or set `size` yourself.
 - **Knockback does nothing.** The controller overwrites the horizontal velocity on its next step, so the impulse is lost ✔. Suspend its horizontal control for the knockback time.
 - **The player slides off a moving platform.** A controller that sets its own horizontal velocity cancels the platform's carry, and parenting the player does not help ✔. Drive the kinematic platform with `linearVelocity` and add that to the player's velocity while grounded on it. Under `MovePosition` the platform reports velocity 0 ✔.
 - **The character hangs on walls while moving into them.** That is default friction holding it up; a `PhysicsMaterial2D` with friction 0 on its collider lets it fall ✔. It then also creeps down slopes while idle; set `gravityScale` to 0 while it stands grounded without input ✔.
