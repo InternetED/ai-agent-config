@@ -29,6 +29,12 @@ For `Rigidbody2D` and 2D colliders read [2D physics and movement](2d-world.md#2d
 - **Presses missed or doubled.** Buttons are edges: use `performed` or `WasPressedThisFrame()`, read in `Update` and stored for `FixedUpdate`; reading them there loses most presses at high frame rates. (Reverse this only if Update Mode is *Process Events in Fixed Update*.)
 - **`InvalidOperationException` about `UnityEngine.Input`.** Legacy `Input.Get*` code under new-only handling; port it, or set handling to Both while migrating.
 
+## Writing tests
+
+- **The test assembly cannot see game code.** An asmdef cannot reference the predefined `Assembly-CSharp`. Put the code under test in its own `.asmdef` first; in an existing project that is a structural change, so agree on it.
+- **Simulated input is not seen.** Derive from `InputTestFixture` (reference `Unity.InputSystem.TestFramework`, list `com.unity.inputsystem` under `testables` in the manifest), add a device, `Press(...)`, then `yield return null` before asserting. Override `Setup`/`TearDown` instead of adding `[SetUp]`, and do not name a test `Press`, `Click`, or another fixture method. On 1.20.1 `InputSystem.actions` was null in tests that ran after a fixture test, so hand actions to the code under test. `testables` also adds the package's own tests to the counts.
+- **2D physics tests are slow or flaky.** Set `Physics2D.simulationMode` to `Script` and step `Physics2D.Simulate(0.02f)`, restoring the mode afterwards. It works in EditMode too, but calls neither `FixedUpdate` nor collision callbacks there.
+
 ## Animator
 
 - **Trigger fires late or sticks.** A trigger stays set until a transition consumes it; `ResetTrigger` when the moment passes, or use a `Bool` for sustained states.
@@ -60,6 +66,7 @@ For `Rigidbody2D` and 2D colliders read [2D physics and movement](2d-world.md#2d
 - **Scene loads in the Editor, missing in the build.** It is not in the Build Profile's own Scene List (a profile with a list ignores the global one).
 - **`MissingMethodException` / `TypeLoadException` only in IL2CPP builds.** Managed stripping removed reflection-only code; add a `link.xml` preserve or lower stripping.
 - **Platform code did not compile in.** A scripted build for a non-active target keeps the active platform's defines; switch platform first or launch batch mode with `-buildTarget`.
+- **Web build stalls while loading, or logs "Incorrect header check".** The host sends compressed files without the matching `Content-Encoding`. Configure the host, or enable Decompression Fallback. Development builds are never compressed, so test a release build on the real host.
 - **Build "succeeded" with errors.** Check `BuildReport.summary.result`, not the return of `BuildPlayer`.
 
 ## Save data

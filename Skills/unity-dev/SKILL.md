@@ -34,8 +34,8 @@ Climb only as far as the claim needs, and report which rungs ran and which could
 
 1. **Compile** — `unity recompile` (add `--strict` to fail on warnings), or in batch mode grep the log for `error CS\d{4}`. An Editor that started with compile errors boots into Safe Mode and takes no commands: fix the files first.
 2. **Console** — read errors and exceptions after compiling and again after Play. A clean compile over a red Console is not done.
-3. **Tests** — EditMode for logic and data, PlayMode for anything that needs frames. With the project closed: `unity test <path> --mode EditMode` (or `PlayMode`); with an Editor open, run them through it. Report the NUnit counts (`total`, `passed`, `failed`) and failure messages; tell "tests failed" apart from "the run never finished" (compile error, licence, crash, timeout) and fix the latter before reading results.
-4. **Observe** — enter Play mode, drive input with simulated keys or pointer, capture the Game view, and read state back with a script eval. Use eval to *read*; keep project edits in files so they show in version control.
+3. **Tests** — EditMode for logic and data, PlayMode for anything that needs frames. With the project closed: `unity test <path> --mode EditMode` (or `PlayMode`); with an Editor open, run them through it. Setup traps are under [Writing tests](references/subsystem-gotchas.md#writing-tests). Report the NUnit counts (`total`, `passed`, `failed`) and failure messages; tell "tests failed" apart from "the run never finished" (compile error, licence, crash, timeout) and fix the latter before reading results.
+4. **Observe** — enter Play mode, drive input with simulated keys or pointer, capture the Game view, and read state back with a script eval. If time stands still, the Editor has lost focus: turn on Run In Background. Use eval to *read*; keep project edits in files so they show in version control.
 5. **Ask a human** for feel, timing, and visuals — with something countable: "jump five times; how many landing animations played?" beats "does it look right?".
 
 Batch mode cannot open a project that an Editor already has open. `-runTests` exits by itself; do not pair it with `-quit`. In batch mode `WaitForEndOfFrame` never resumes, so a test that yields it hangs; captures also need a graphics device, so leave out `-nographics`.
@@ -44,7 +44,7 @@ Before finishing, remove debug probes, throwaway scenes, and captures written in
 
 ## References
 
-- [`references/subsystem-gotchas.md`](references/subsystem-gotchas.md) — lifecycle and async, 3D physics, Input System, Animator, audio, ScriptableObjects, Addressables and builds, save data. Read when touching one of these, or when something "never fires" or breaks "only in the build".
+- [`references/subsystem-gotchas.md`](references/subsystem-gotchas.md) — lifecycle and async, 3D physics, Input System, writing tests, Animator, audio, ScriptableObjects, Addressables and builds, save data. Read when touching one of these, or when something "never fires" or breaks "only in the build".
 - [`references/2d-world.md`](references/2d-world.md) — starting a 2D project, sprite import and atlases, sorting and Y-sort, tilemaps, 2D physics and character movement, camera and pixel art, 2D lights, sprite animation. Read before building any of these in a 2D game, or when sprites are blurry, black, split, mis-ordered, or a body sticks, falls, or passes through.
 - [`references/ui.md`](references/ui.md) — mixing uGUI and UI Toolkit, taps going to the wrong layer, fonts and locales, phone layout and safe area, hiding screens. Read when building or changing a screen or HUD, or when UI is mis-sized, mis-layered, missing glyphs, or costly while idle.
 - [`references/performance.md`](references/performance.md) — the measure-first frame-time loop and the Unity profiler path. Read for low FPS, stutter, GC spikes, hitches, memory growth, or any request to optimize.

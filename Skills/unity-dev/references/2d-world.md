@@ -13,6 +13,7 @@ Symptom → cause → fix, one topic per heading. Read only the headings the cha
 - **One picture became several sprites, or lost its margins.** In a 2D project a new PNG imports as Sprite Mode *Multiple*, auto-sliced and trimmed around each opaque island; `LoadAssetAtPath<Sprite>` returns just one of them ✔. Set *Single* for a standalone image, or slice explicitly. In 3D mode it does not import as a sprite at all.
 - **Art is the wrong size next to other art.** Pick one Pixels Per Unit for the project; fix size there, not with Transform scale, which also scales children and colliders.
 - **Feet float, or the character misses the wall.** The pivot sits on transparent padding. Put it at the contact point (usually the feet), identically in every frame, and check opaque pixels in a capture rather than the sprite's rect.
+- **A `.psd` arrives as one flat image.** PSD Importer takes `.psb` by default; for layers and rigs from a `.psd`, switch that file's Importer to PSDImporter.
 - **Slicing from a script does nothing.** `TextureImporter.spritesheet` no longer works. Use `SpriteDataProviderFactories` → `ISpriteEditorDataProvider.SetSpriteRects`, register each name and ID through `ISpriteNameFileIdDataProvider`, `Apply()`, then reimport. When re-slicing, load the existing rects and keep each slice's name and `spriteID`: changing both breaks every animation, tile, and prefab that uses the slice ✔.
 
 ## Sprite atlases
@@ -40,6 +41,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 - **The composite merged nothing.** Set the `TilemapCollider2D`'s Composite Operation to Merge; the default is None ✔. (Before 2023.1: *Used By Composite*.)
 - **A box-shaped character sticks on flat ground.** It catches on the seams between separate tile colliders. Merging them in a composite removed every snag in a test; a capsule alone only reduced them ✔.
 - **`OverlapPoint` inside solid ground returns nothing.** Composite geometry defaults to Outlines, which is hollow; choose Polygons when "inside" matters ✔.
+- **Thin lines flicker between tiles.** Texture sampling picks up neighbouring pixels or the background. Pack the tiles in a sprite atlas with padding, use Point filtering for pixel art, and keep the camera on whole pixels (below).
 - **A tile set from code does not collide yet.** Shapes update in `LateUpdate`. Call `ProcessTilemapChanges()` on the `TilemapCollider2D` before querying in the same frame ✔.
 - **Painting from code.** Load Tile or Rule Tile *assets* and call `SetTile`/`SetTiles`; a `Tile` made with `CreateInstance` and not saved as an asset gets embedded in that one scene ✔, so later edits to the real tile never reach it.
 - **Solid tiles where decoration should be.** Set the tile asset's Collider Type to None, or keep decoration on its own map without a collider.
@@ -55,6 +57,8 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 - **A one-way platform blocks from below.** `PlatformEffector2D` works only when the collider's Used By Effector is on; it is off by default ✔.
 - **Motion stutters though the frame rate is fine.** Interpolate is off by default. Turn it on for the player and whatever the camera follows; writing `transform.position` breaks it.
 - **A query right after a teleport sees the old place.** Set `Rigidbody2D.position` (queries see it at once ✔), or call `Physics2D.SyncTransforms()` after a Transform write.
+- **Tapping a sprite does nothing.** `OnMouseDown` never runs under Input System-only handling. Implement `IPointerClickHandler` on an object with a 2D collider, and add a `Physics2DRaycaster` to the camera plus an `EventSystem` ✔; UI on top then blocks the tap by itself.
+- **NavMesh bakes nothing.** It collects 3D colliders and meshes, not `Collider2D` or sprites ✔. Use the project's 2D navigation package if it has one, otherwise A* over the tilemap grid.
 - **The hitbox does not follow the animation.** A `PolygonCollider2D` keeps its shape when the sprite changes ✔, and `flipX` mirrors only the picture. Keep simple body colliders, and switch dedicated hitbox objects from animation events or code.
 
 ## Camera and pixel art
