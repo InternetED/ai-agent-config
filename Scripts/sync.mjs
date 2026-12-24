@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +10,7 @@ import { fileURLToPath } from "node:url";
 const PACKAGE_ID = "com.interneted.ai-agent-config";
 const START_MARKER = `# >>> ${PACKAGE_ID}:mcp (generated; do not edit)`;
 const END_MARKER = `# <<< ${PACKAGE_ID}:mcp`;
+const OWNER_FILE = ".ai-agent-config-owner.json";
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(scriptDirectory, "..");
 
@@ -278,10 +280,45 @@ function writeFile(filePath, contents, options) {
   fs.writeFileSync(filePath, contents, "utf8");
 }
 
-function backupFile(filePath, backupRoot, options) {
-  if (!fs.existsSync(filePath) || options.dryRun) return;
-  fs.mkdirSync(backupRoot, { recursive: true });
-  fs.copyFileSync(filePath, path.join(backupRoot, path.basename(filePath)));
+// Other programs rewrite these files while we run. Compute the new contents from
+// a fresh read, and replace the file by rename so a crash cannot truncate it.
+function updateFile(filePath, computeNext, backupRoot, options) {
+  const target = fs.existsSync(filePath) ? fs.realpathSync(filePath) : filePath;
+  const read = () => (fs.existsSync(target) ? fs.readFileSync(target, "utf8") : null);
+  const temporary = `${target}.${process.pid}.tmp`;
+  let lastProblem = "it keeps changing";
+  for (let attempt = 1; attempt <= 6; attempt += 1) {
+    const before = read();
+    const next = computeNext(before);
+    if (next === before) return;
+    if (options.dryRun) {
+      console.log(`[dry-run] write ${filePath}`);
+      return;
+    }
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    try {
+      fs.writeFileSync(temporary, next, "utf8");
+      if (before !== null) {
+        fs.chmodSync(temporary, fs.statSync(target).mode);
+        if (backupRoot) {
+          fs.mkdirSync(backupRoot, { recursive: true });
+          fs.copyFileSync(target, path.join(backupRoot, path.basename(filePath)));
+        }
+      }
+      if (read() === before) {
+        fs.renameSync(temporary, target);
+        return;
+      }
+    } catch (error) {
+      // Windows reports these while another process has the file open.
+      if (!["EPERM", "EACCES", "EBUSY"].includes(error.code)) throw error;
+      lastProblem = error.message;
+    } finally {
+      fs.rmSync(temporary, { force: true });
+    }
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, attempt * 50);
+  }
+  fail(`Cannot update ${filePath}: ${lastProblem}. Close programs using it and run the installation again`);
 }
 
 function assertDirectChild(root, target) {
@@ -291,26 +328,38 @@ function assertDirectChild(root, target) {
   }
 }
 
+function isRealDirectory(target) {
+  return fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory() ?? false;
+}
+
 function validateSkillDestination(skill, destinationRoot, options) {
   const destination = path.join(destinationRoot, skill.name);
   assertDirectChild(destinationRoot, destination);
-  const ownerFile = path.join(destination, ".ai-agent-config-owner.json");
-  if (fs.existsSync(destination) && !fs.existsSync(ownerFile) && !options.force) {
-    fail(`Skill destination already exists and is not managed: ${destination}. Use --force to replace it.`);
-  }
+  if (!fs.existsSync(destination) || fs.existsSync(path.join(destination, OWNER_FILE)) || options.force) return;
+  // An interruption around the marker's own creation or removal leaves this.
+  if (isRealDirectory(destination) && fs.readdirSync(destination).length === 0) return;
+  fail(`Skill destination already exists and is not managed: ${destination}. Use --force to replace it.`);
 }
 
+// The marker is written before any content and removed after all of it, so an
+// interrupted copy or removal is still recognized as ours by the next run.
 function installSkill(skill, destinationRoot, options) {
   const destination = path.join(destinationRoot, skill.name);
-  const ownerFile = path.join(destination, ".ai-agent-config-owner.json");
   if (options.dryRun) {
     console.log(`[dry-run] install skill ${skill.name} -> ${destination}`);
     return;
   }
-  fs.mkdirSync(destinationRoot, { recursive: true });
-  fs.rmSync(destination, { recursive: true, force: true });
+  if (!isRealDirectory(destination)) fs.rmSync(destination, { force: true });
+  fs.mkdirSync(destination, { recursive: true });
+  fs.writeFileSync(path.join(destination, OWNER_FILE), `${JSON.stringify({ package: PACKAGE_ID, skill: skill.name }, null, 2)}\n`, "utf8");
+  clearManagedSkill(destination);
   fs.cpSync(skill.source, destination, { recursive: true });
-  fs.writeFileSync(ownerFile, `${JSON.stringify({ package: PACKAGE_ID, skill: skill.name }, null, 2)}\n`, "utf8");
+}
+
+function clearManagedSkill(destination) {
+  for (const entry of fs.readdirSync(destination)) {
+    if (entry !== OWNER_FILE) fs.rmSync(path.join(destination, entry), { recursive: true, force: true });
+  }
 }
 
 function pruneSkills(previousNames, currentNames, destinationRoot, options) {
@@ -318,11 +367,37 @@ function pruneSkills(previousNames, currentNames, destinationRoot, options) {
   for (const name of previousNames.filter((item) => !currentNames.includes(item))) {
     const destination = path.join(destinationRoot, name);
     assertDirectChild(destinationRoot, destination);
-    const ownerFile = path.join(destination, ".ai-agent-config-owner.json");
-    if (!fs.existsSync(ownerFile)) continue;
+    if (!fs.existsSync(path.join(destination, OWNER_FILE))) continue;
     if (options.dryRun) console.log(`[dry-run] prune skill ${destination}`);
-    else fs.rmSync(destination, { recursive: true, force: true });
+    else {
+      if (isRealDirectory(destination)) clearManagedSkill(destination);
+      fs.rmSync(destination, { recursive: true, force: true });
+    }
   }
+}
+
+function fingerprint(value) {
+  const sortKeys = (item) => {
+    if (Array.isArray(item)) return item.map(sortKeys);
+    if (!item || typeof item !== "object") return item;
+    return Object.fromEntries(Object.keys(item).sort().map((key) => [key, sortKeys(item[key])]));
+  };
+  return crypto.createHash("sha256").update(JSON.stringify(sortKeys(value))).digest("hex");
+}
+
+function parseClaudeConfig(text, claudePath) {
+  let config;
+  try {
+    config = JSON.parse(text ?? "{}");
+  } catch (error) {
+    fail(`Cannot update ${claudePath}: ${error.message}`);
+  }
+  if (!config || typeof config !== "object" || Array.isArray(config)) fail(`${claudePath} must contain a JSON object`);
+  if (config.mcpServers !== undefined && (!config.mcpServers || typeof config.mcpServers !== "object" || Array.isArray(config.mcpServers))) {
+    fail(`${claudePath}.mcpServers must contain a JSON object`);
+  }
+  config.mcpServers ??= {};
+  return config;
 }
 
 function generate(servers, options) {
@@ -336,83 +411,113 @@ function install(servers, skills, options) {
   const targetRoot = options.scope === "project" ? options.project : options.home;
   const stateRoot = path.join(targetRoot, ".ai-agent-config");
   const statePath = path.join(stateRoot, "state.json");
-  const previousState = fs.existsSync(statePath) ? readJson(statePath) : { skillNames: [], mcpNames: [] };
+  const previousState = fs.existsSync(statePath) ? readJson(statePath) : {};
+  const previousSkillNames = previousState.skillNames ?? [];
+  const previousMcpNames = previousState.mcpNames ?? [];
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const backupRoot = path.join(stateRoot, "backups", timestamp);
   const codexSkills = path.join(targetRoot, ".agents", "skills");
   const claudeSkills = path.join(targetRoot, ".claude", "skills");
   const skillNames = skills.map((skill) => skill.name);
-  const serverNames = Object.keys(servers);
+  const serverNames = Object.keys(servers).sort();
 
   const codexPath = path.join(targetRoot, ".codex", "config.toml");
-  const existingCodex = fs.existsSync(codexPath) ? fs.readFileSync(codexPath, "utf8") : "";
-  let nextCodex = removeManagedCodexBlock(existingCodex);
-  assertNoCodexCollisions(nextCodex, serverNames);
   const renderedCodex = renderCodex(servers);
-  if (renderedCodex) nextCodex = `${nextCodex}${nextCodex ? "\n\n" : ""}${START_MARKER}\n${renderedCodex}\n${END_MARKER}`;
-  nextCodex = `${nextCodex.trimEnd()}\n`;
+  const nextCodex = (text) => {
+    let contents = removeManagedCodexBlock(text ?? "");
+    assertNoCodexCollisions(contents, serverNames);
+    if (renderedCodex) contents = `${contents}${contents ? "\n\n" : ""}${START_MARKER}\n${renderedCodex}\n${END_MARKER}`;
+    return `${contents.trimEnd()}\n`;
+  };
 
   const claudePath = options.scope === "project"
     ? path.join(targetRoot, ".mcp.json")
     : path.join(targetRoot, ".claude.json");
-  const existingClaudeText = fs.existsSync(claudePath) ? fs.readFileSync(claudePath, "utf8") : "{}";
-  let existingClaude;
-  try {
-    existingClaude = JSON.parse(existingClaudeText);
-  } catch (error) {
-    fail(`Cannot update ${claudePath}: ${error.message}`);
-  }
-  if (!existingClaude || typeof existingClaude !== "object" || Array.isArray(existingClaude)) fail(`${claudePath} must contain a JSON object`);
-  if (existingClaude.mcpServers !== undefined && (!existingClaude.mcpServers || typeof existingClaude.mcpServers !== "object" || Array.isArray(existingClaude.mcpServers))) {
-    fail(`${claudePath}.mcpServers must contain a JSON object`);
-  }
-  existingClaude.mcpServers ??= {};
-  for (const name of serverNames) {
-    if (Object.hasOwn(existingClaude.mcpServers, name) && !(previousState.mcpNames ?? []).includes(name)) {
-      fail(`MCP server ${name} already exists and is not managed in ${claudePath}`);
+  const existingClaudeText = fs.existsSync(claudePath) ? fs.readFileSync(claudePath, "utf8") : null;
+  const existingServers = parseClaudeConfig(existingClaudeText, claudePath).mcpServers;
+  const renderedServers = renderClaudeObject(servers).mcpServers;
+  // An MCP entry is ours if we wrote that content, not merely if the name matches.
+  // State from 0.13.0 and earlier has no fingerprints; trust its names once.
+  const previousPrints = Object.fromEntries(previousMcpNames.map((name) => [
+    name,
+    previousState.mcpFingerprints?.[name]
+      ?? (!previousState.mcpFingerprints && Object.hasOwn(existingServers, name) ? [fingerprint(existingServers[name])] : []),
+  ]));
+  const nextPrints = Object.fromEntries(serverNames.map((name) => [name, [fingerprint(renderedServers[name])]]));
+  const isManaged = (name, entry) => {
+    const print = fingerprint(entry);
+    return Boolean(previousPrints[name]?.includes(print) || nextPrints[name]?.includes(print));
+  };
+  const nextClaude = (text) => {
+    const config = parseClaudeConfig(text, claudePath);
+    for (const name of serverNames) {
+      if (Object.hasOwn(config.mcpServers, name) && !isManaged(name, config.mcpServers[name])) {
+        fail(`MCP server ${name} already exists and is not managed, or was edited after installation, in ${claudePath}. Rename or remove it, then retry`);
+      }
     }
-  }
-  if (options.prune) {
-    for (const previousName of previousState.mcpNames ?? []) {
-      if (!Object.hasOwn(servers, previousName)) delete existingClaude.mcpServers[previousName];
+    if (options.prune) {
+      for (const name of previousMcpNames) {
+        if (!Object.hasOwn(servers, name) && Object.hasOwn(config.mcpServers, name) && isManaged(name, config.mcpServers[name])) {
+          delete config.mcpServers[name];
+        }
+      }
     }
-  }
-  Object.assign(existingClaude.mcpServers, renderClaudeObject(servers).mcpServers);
-  const nextClaudeText = `${JSON.stringify(existingClaude, null, 2)}\n`;
-  const state = {
-    package: PACKAGE_ID,
-    version: readJson(path.join(packageRoot, "package.json")).version,
-    scope: options.scope,
-    targetRoot,
-    installedAt: new Date().toISOString(),
-    skillNames,
-    mcpNames: serverNames.sort(),
+    Object.assign(config.mcpServers, renderedServers);
+    return `${JSON.stringify(config, null, 2)}\n`;
   };
 
   // Validate every destination before copying, pruning, backing up, or writing.
+  nextCodex(fs.existsSync(codexPath) ? fs.readFileSync(codexPath, "utf8") : null);
+  nextClaude(existingClaudeText);
   for (const destinationRoot of [codexSkills, claudeSkills]) {
     for (const skill of skills) validateSkillDestination(skill, destinationRoot, options);
     if (options.prune) {
-      for (const name of (previousState.skillNames ?? []).filter((name) => !skillNames.includes(name))) {
+      for (const name of previousSkillNames.filter((item) => !skillNames.includes(item))) {
         assertDirectChild(destinationRoot, path.join(destinationRoot, name));
       }
     }
+  }
+
+  const union = (left, right) => [...new Set([...left, ...right])].sort();
+  const mergedPrints = Object.fromEntries(union(previousMcpNames, serverNames).map((name) => [
+    name, union(previousPrints[name] ?? [], nextPrints[name] ?? []),
+  ]));
+  const writeState = (state) => updateFile(statePath, () => `${JSON.stringify(state, null, 2)}\n`, null, options);
+
+  // Record everything we may own before the first change, so an interrupted
+  // installation can be resumed. The final write below narrows it down again.
+  if (!options.dryRun) {
+    writeState({
+      ...previousState,
+      package: PACKAGE_ID,
+      scope: options.scope,
+      targetRoot,
+      skillNames: union(previousSkillNames, skillNames),
+      mcpNames: union(previousMcpNames, serverNames),
+      mcpFingerprints: mergedPrints,
+    });
   }
   for (const skill of skills) {
     installSkill(skill, codexSkills, options);
     installSkill(skill, claudeSkills, options);
   }
-  pruneSkills(previousState.skillNames ?? [], skillNames, codexSkills, options);
-  pruneSkills(previousState.skillNames ?? [], skillNames, claudeSkills, options);
-  if (nextCodex !== existingCodex) {
-    backupFile(codexPath, backupRoot, options);
-    writeFile(codexPath, nextCodex, options);
-  }
-  if (nextClaudeText !== existingClaudeText) {
-    backupFile(claudePath, backupRoot, options);
-    writeFile(claudePath, nextClaudeText, options);
-  }
-  writeFile(statePath, `${JSON.stringify(state, null, 2)}\n`, options);
+  pruneSkills(previousSkillNames, skillNames, codexSkills, options);
+  pruneSkills(previousSkillNames, skillNames, claudeSkills, options);
+  updateFile(codexPath, nextCodex, backupRoot, options);
+  updateFile(claudePath, nextClaude, backupRoot, options);
+  // Without --prune, removed entries stay installed, so keep them on record.
+  const keptSkillNames = options.prune ? [] : previousSkillNames;
+  const keptMcpNames = options.prune ? [] : previousMcpNames;
+  writeState({
+    package: PACKAGE_ID,
+    version: readJson(path.join(packageRoot, "package.json")).version,
+    scope: options.scope,
+    targetRoot,
+    installedAt: new Date().toISOString(),
+    skillNames: union(keptSkillNames, skillNames),
+    mcpNames: union(keptMcpNames, serverNames),
+    mcpFingerprints: { ...Object.fromEntries(keptMcpNames.map((name) => [name, previousPrints[name]])), ...nextPrints },
+  });
   console.log(`Installed ${skills.length} skill(s) and ${serverNames.length} MCP server(s) at ${options.scope} scope: ${targetRoot}`);
 }
 

@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-24
+
+- Make installation resumable. An interrupted run no longer leaves Skills or MCP entries that the next run rejects as unmanaged: state is recorded before the first change, and a Skill's owner marker is written before its content.
+- Stop overwriting settings that Claude Code or Codex saves during an installation. Configuration files are re-read just before writing and replaced by rename.
+- Recognize managed MCP entries by content. An entry edited after installation now stops the run instead of being replaced. Entries removed from the catalog stay on record without `--prune`, so a later `--prune` can still remove them.
+- Keep the staging directory and print the backup locations when an upstream promotion cannot be fully rolled back; previously the only copy was deleted.
+- Queue every validation run instead of replacing the pending one, so quick successive pushes cannot skip a release.
+- Add TLA+ models of these state machines under `Documentation~/tla/`.
+
 ## [0.13.0] - 2026-12-24
 
 - Audit Skill prompts for Claude Opus 5.6. `verification-before-completion` states its rule once and accepts a result until something it covers changes. `grilling` and `implement-spec` delegate sizeable work instead of every lookup and clean merge. `tdd` uses the named seams, or states its own and carries on, and asks first only when a public interface would change. `to-spec` asks for full coverage instead of length. Correct the PowerShell guidance and the split-commit gate in `ce-commit`, a route to a missing `grill` Skill in `to-tickets`, and undefined terms in `pr`. Shorten the `agent-browser` trigger description and yield to Orca's embedded browser inside Orca; drop dated install counts and generic tips from `find-skills`.

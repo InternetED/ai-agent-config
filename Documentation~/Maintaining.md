@@ -92,8 +92,9 @@ Both apply and overlays-only build a staged Skills tree and validate its overlay
 and Skill metadata before replacing repository inputs. Combined apply/install
 also dry-runs the chosen client destinations before promotion. Validation errors
 leave live Skills, licenses, lock pins, and client files unchanged. Promotion
-rolls back synchronous rename failures; this is not a crash-safe transaction
-across repository and client files.
+rolls back synchronous rename failures. If a rollback step also fails, the
+`.sync-upstreams-stage-*` directory is kept and the error lists the backups to
+move back. This is not a crash-safe transaction across repository and client files.
 
 The updater owns only the Skill selections for its two automatic source adapters.
 It rejects upstream collisions with every local Skill and other registered source
@@ -266,8 +267,14 @@ absent from Claude managed-name state. `--force` only replaces unmanaged Skill
 directories, not MCP servers. Rename or explicitly remove a conflicting MCP
 entry before retrying. A Codex inline `mcp_servers = { ... }` namespace cannot be
 extended by generated tables; convert it to `[mcp_servers.NAME]` tables first.
-Configuration parsing and destination checks precede all install writes; they do
-not guarantee rollback on later filesystem errors or process interruption.
+An installed Claude MCP entry is recognized by content; if it was edited, rename or
+remove it before retrying. Configuration parsing and destination checks precede
+all install writes. A later filesystem error or interruption is not rolled back,
+but running the same installation again completes it.
+
+`Documentation~/tla/` models the ownership, promotion, and release-queue states.
+Check it when changing `install()`, `promoteStagedFiles()`, or the workflow's
+`concurrency` block.
 
 For example:
 
@@ -290,8 +297,8 @@ For example:
 
 Run `node Scripts/sync.mjs generate` and inspect both generated formats before
 installation. If a local installation is requested, use
-`node Scripts/sync.mjs install --scope user` or
-`node Scripts/sync.mjs install --scope project`. Completion means `check`,
+`node Scripts/sync.mjs install --scope user --prune` or
+`node Scripts/sync.mjs install --scope project --prune`. Completion means `check`,
 `test`, and `npm pack --dry-run` pass.
 
 The upstream regression tests require Git on PATH and use isolated local Git

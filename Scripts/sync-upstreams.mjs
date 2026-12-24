@@ -148,7 +148,7 @@ function validateStagedSkills(stagingRoot) {
 }
 
 function promoteStagedFiles(stagingRoot, paths) {
-  const promoted = [];
+  const moved = [];
   try {
     for (const relativePath of paths) {
       const stagedPath = path.join(stagingRoot, relativePath);
@@ -156,20 +156,37 @@ function promoteStagedFiles(stagingRoot, paths) {
       const backupPath = path.join(stagingRoot, ".backup", relativePath);
       fs.mkdirSync(path.dirname(backupPath), { recursive: true });
       fs.renameSync(livePath, backupPath);
-      try {
-        fs.renameSync(stagedPath, livePath);
-      } catch (error) {
-        fs.renameSync(backupPath, livePath);
-        throw error;
-      }
-      promoted.push({ livePath, backupPath });
+      moved.push({ livePath, backupPath });
+      fs.renameSync(stagedPath, livePath);
     }
   } catch (error) {
-    for (const { livePath, backupPath } of promoted.reverse()) {
-      fs.rmSync(livePath, { recursive: true, force: true });
-      fs.renameSync(backupPath, livePath);
+    const stranded = [];
+    for (const { livePath, backupPath } of moved.reverse()) {
+      try {
+        fs.rmSync(livePath, { recursive: true, force: true });
+        fs.renameSync(backupPath, livePath);
+      } catch (rollbackError) {
+        stranded.push(`  ${backupPath} -> ${livePath} (${rollbackError.message})`);
+      }
     }
+    if (stranded.length === 0) throw error;
+    const failure = new Error(`${error.message}\nRollback is incomplete. Move these backups into place by hand, then delete ${stagingRoot}:\n${stranded.join("\n")}`);
+    failure.keepStaging = true;
+    throw failure;
+  }
+}
+
+// Removes the staging directory unless it holds the only copy of a live file.
+function withStaging(work) {
+  const stagingRoot = createStagingRoot();
+  let keep = false;
+  try {
+    work(stagingRoot);
+  } catch (error) {
+    keep = error.keepStaging === true;
     throw error;
+  } finally {
+    if (!keep) fs.rmSync(stagingRoot, { recursive: true, force: true });
   }
 }
 
@@ -182,15 +199,14 @@ function stageAndValidateOverlays(stagingRoot, label) {
 const options = parseArguments(process.argv.slice(2));
 
 if (options.overlaysOnly) {
-  const stagingRoot = createStagingRoot();
   try {
-    stageAndValidateOverlays(stagingRoot, "Overlays-only");
-    promoteStagedFiles(stagingRoot, ["Skills"]);
+    withStaging((stagingRoot) => {
+      stageAndValidateOverlays(stagingRoot, "Overlays-only");
+      promoteStagedFiles(stagingRoot, ["Skills"]);
+    });
   } catch (error) {
     console.error(`Error: ${error.message}`);
     process.exitCode = 1;
-  } finally {
-    fs.rmSync(stagingRoot, { recursive: true, force: true });
   }
 } else {
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-config-upstreams-"));
@@ -243,8 +259,7 @@ if (options.overlaysOnly) {
       console.log("After apply, overlays under overlays/<skill>/ are re-applied automatically.");
     } else {
       const installArgs = ["install", "--prune", "--scope", options.scope, "--home", options.home, "--project", options.project];
-      const stagingRoot = createStagingRoot();
-      try {
+      withStaging((stagingRoot) => {
         stageRepository(stagingRoot);
         const stagedSkillsRoot = path.join(stagingRoot, "Skills");
         for (const candidate of changed) copySkill(candidate.path, stagedSkillsRoot, candidate.name);
@@ -272,9 +287,7 @@ if (options.overlaysOnly) {
           path.join("Licenses", "compound-engineering-LICENSE"),
           "upstreams.lock.json",
         ]);
-      } finally {
-        fs.rmSync(stagingRoot, { recursive: true, force: true });
-      }
+      });
 
       if (options.install) run(process.execPath, [path.join(scriptDirectory, "sync.mjs"), ...installArgs]);
       console.log(`Updated upstream lock to mattpocock/skills@${mattCommit} and compound-engineering-plugin@${compoundCommit}.`);

@@ -4,6 +4,7 @@
 .idea/
 .vscode/
 Generated/
+.sync-upstreams-stage-*/
 Library/
 Temp/
 obj/
