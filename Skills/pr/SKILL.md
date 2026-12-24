@@ -8,9 +8,9 @@ description: Shape a PR body (visual summary, before/after evidence, merge dange
 ## Use when / Not for
 
 - **Use when:** drafting or revising a PR body; pairing with Draft PRs as the default ship path; attaching Verifier-friendly evidence before merge hygiene.
-- **Not for:** merging or undrafting without an explicit human ask; live money / 金流 / production deploy / secrets / product UI decisions (human gate); using Cursor Cloud Agents for code work when OMP is the authorized harness; replacing `verification-before-completion` or field-notes / house-rules / AGENTS authority.
+- **Not for:** merging or undrafting without an explicit human ask; live money / 金流 / production deploy / secrets / product UI decisions (human gate); replacing `verification-before-completion` or the repository's own rules.
 
-Authority for house rules and verification baselines remains field-notes / repo AGENTS — this skill only shapes the PR body.
+The repository's `AGENTS.md` / `CLAUDE.md` and contribution docs decide its rules and required checks; this skill only shapes the PR body.
 
 Use this template for writing the PR body:
 
