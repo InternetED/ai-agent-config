@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-24
+
 - Audit Skill prompts for Claude Opus 5.6. `verification-before-completion` states its rule once and accepts a result until something it covers changes. `grilling` and `implement-spec` delegate sizeable work instead of every lookup and clean merge. `tdd` uses the named seams, or states its own and carries on, and asks first only when a public interface would change. `to-spec` asks for full coverage instead of length. Correct the PowerShell guidance and the split-commit gate in `ce-commit`, a route to a missing `grill` Skill in `to-tickets`, and undefined terms in `pr`. Shorten the `agent-browser` trigger description and yield to Orca's embedded browser inside Orca; drop dated install counts and generic tips from `find-skills`.
 
 ## [0.12.0] - 2026-12-22
