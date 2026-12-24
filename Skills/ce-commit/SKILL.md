@@ -18,7 +18,7 @@ Create well-crafted local commit(s) from the current working tree. **No push and
 
 ## Context
 
-Gather context with each command as its **own** shell tool call (program + args only). Do **not** join with `;`, `&&`, `||`, pipes, `$(...)`, or redirects — that syntax fails under Windows PowerShell. A non-zero exit is a normal state to interpret, not a failure to suppress.
+Gather context with these read-only commands, each as its **own** shell tool call (program + args only) so you can read each exit code; send the calls together. Do not chain with `&&` or `||`: Windows PowerShell 5.1 rejects them. A non-zero exit is a normal state to interpret, not a failure to suppress.
 
 | Command | Purpose | Non-zero / empty means |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Treat this as a snapshot. Re-read branch and staged set immediately before commi
 
 3. **Convention** — match project commit conventions already in context; else match the recent log pattern; else conventional commits (`type(scope): description`). When using conventional commits and `fix`/`feat` both fit, default to `fix:` (remedying broken or missing behavior); reserve `feat:` for new capabilities. User override wins.
 
-4. **Logical commits** — if changed files clearly split into distinct concerns, make separate commits (file level only, 2–3 max, no `git add -p`). If ambiguous, one commit.
+4. **Logical commits** — if changed files clearly split into distinct concerns, make separate commits (file level only, 2–3 max, no `git add -p`). Unrelated concerns, or more than 3 commits, need the user's confirmation first (see Human gate). If ambiguous, one commit.
 
 5. **Message** — subject is imperative and names the outcome (what is now possible or fixed), not the file list. Body only when motivation or trade-offs are not obvious from the subject. When a plan Implementation Unit ID is already in hand for this commit (conversation, caller, or the files belong to one unit), append that unit's U-ID in parentheses — `(U3)` means unit 3. Do not hunt for a plan. Omit when the commit spans units, the unit is unclear, or no plan is in hand.
 

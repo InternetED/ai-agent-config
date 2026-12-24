@@ -10,7 +10,7 @@ Break a plan, spec, or settled conversation into **tickets**: tracer-bullet vert
 ## Use when / Not for
 
 - **Use when:** a sufficiently settled plan or spec needs implementation-sized, publishable vertical slices with explicit dependency edges.
-- **Not for:** wayfinding decision maps—use `wayfinder`; open brainstorming—use `ed-brainstorm` or `grill`; implementing one ticket—use `implement`.
+- **Not for:** wayfinding decision maps—use `wayfinder`; open brainstorming—use `ed-brainstorm` or `grill-with-docs`; implementing one ticket—use `implement`.
 
 The issue tracker and triage label vocabulary should have been provided. If not, tell the user to run `/setup-matt-pocock-skills`.
 

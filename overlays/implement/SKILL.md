@@ -17,7 +17,7 @@ If the user passes a ticket reference, fetch it (and its spec, if any) from the 
 
 ## Steps
 
-1. Use `tdd` where possible, at pre-agreed seams.
+1. Use `tdd` where possible, at agreed seams (`tdd` covers how to settle them).
 2. Run typechecking regularly and targeted tests (path/`-t` filter) every cycle; run the full suite only at the end (or before commit/PR).
 3. Before any success claim, run `verification-before-completion` (fresh command evidence required).
 4. Once verified, use `code-review` to review all changes made in this session, committed or not.
