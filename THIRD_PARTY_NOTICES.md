@@ -24,7 +24,7 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - Source: https://github.com/vercel-labs/skills
 - Pinned commit: `upstreams.lock.json` → `sources.vercel-skills.commit`
 - Included: `skills/find-skills/SKILL.md`
-- Local adaptation: routing description via `overlays/find-skills/frontmatter.yaml`; example install counts, the category table, and search tips removed from the body
+- Local adaptation: routing description via `overlays/find-skills/frontmatter.yaml`; example install counts, the category table, search tips, and the needs-gathering step removed from the body
 - License: MIT; see `Licenses/vercel-skills-LICENSE`
 
 ## vercel-labs/agent-browser
@@ -32,7 +32,7 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - Source: https://github.com/vercel-labs/agent-browser
 - Pinned commit: `upstreams.lock.json` → `sources.agent-browser.commit`
 - Included: `skills/agent-browser/SKILL.md`
-- Local adaptation: routing description via `overlays/agent-browser/frontmatter.yaml`
+- Local adaptation: routing description via `overlays/agent-browser/frontmatter.yaml`; the "Why agent-browser" section removed from the body
 - License: Apache-2.0; see `Licenses/agent-browser-LICENSE`
 
 ## anthropics/skills
