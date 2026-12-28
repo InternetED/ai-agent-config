@@ -91,6 +91,7 @@ Order is decided by Sorting Layer, then Order in Layer, then render queue, then 
 
 ## Sprite animation
 
+- **Importing a sheet with JSON timing.** Use the script in [flipbook import](flipbook-import.md).
 - **Building a flipbook clip from a script.** `AnimationUtility.SetObjectReferenceCurve` with `EditorCurveBinding.PPtrCurve(path, typeof(SpriteRenderer), "m_Sprite")`, where `path` is relative to the Animator. The clip does not loop until `SetAnimationClipSettings` sets `loopTime` ✔.
 - **A colour, sprite, or position set from code is overwritten.** The Animator writes every property that any clip in the controller animates, even while that clip is not playing and with Write Defaults off ✔. Change it in `LateUpdate`, or animate a child and move the root.
 - **A skinned sprite collapses after a swap (2D Animation).** Auto Rebind matches bones by name and hierarchy, so keep both identical across skins.

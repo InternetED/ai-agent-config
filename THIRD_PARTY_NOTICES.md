@@ -71,6 +71,12 @@ revisions live in `upstreams.lock.json` → `localSkills.unity-dev.references`.
   findings on UI scaling, layering, fonts, atlases, and safe areas; MIT. Changes: condensed
   into symptom-to-fix gotchas; its toolkit, platformer, and pixel-art guidance are not used.
 
+## Optional external plugin: 0x0funky/agent-sprite-forge
+
+- Source: https://github.com/0x0funky/agent-sprite-forge
+- License: MIT; upstream https://github.com/0x0funky/agent-sprite-forge/blob/main/LICENSE
+- Installed separately by the user. No upstream files are bundled; the importer in `Skills/unity-dev/references/flipbook-import.md` is locally written and was checked against output of v1.1.2.
+
 ## Optional external tool: NVIDIA/skillspector
 
 - Source: https://github.com/NVIDIA/skillspector

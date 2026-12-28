@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add a `flipbook-import.md` reference to `unity-dev`: an Editor script that turns a sprite sheet PNG plus Aseprite-style JSON into sliced sprites and animation clips with per-frame timing, looping, pivot, and events. Checked on Unity 6000.3.30f1 with a generated character. Document agent-sprite-forge as an optional external plugin for making the art; none of its files are bundled.
+
 ## [0.13.1] - 2026-12-24
 
 - Make installation resumable. An interrupted run no longer leaves Skills or MCP entries that the next run rejects as unmanaged: state is recorded before the first change, and a Skill's owner marker is written before its content.

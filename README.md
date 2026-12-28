@@ -173,6 +173,18 @@ flowchart TD
 要驗收出貨版本時，使用 `unity-dev` 的[真機 QA 與發行參考](Skills/unity-dev/references/release-and-device-qa.md)，
 以實際發行候選版驗證全新安裝、升級保留存檔與中斷後恢復；Editor 通過不等於可出貨。
 
+需要 2D 角色動畫時，可另外安裝選用的外部 plugin [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)
+產圖；它不隨本庫安裝，也不收錄在 `Skills/`。在 Unity 專案目錄執行：
+
+```sh
+claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
+claude plugin install agent-sprite-forge@agent-sprite-forge --scope project
+```
+
+它需要 Python（`numpy`、`Pillow`、`scipy`）與能產圖的來源，例如已登入的 Codex CLI；會消耗該服務的額度，
+設定了供應商 API key 時則會直接付費。產出的 PNG＋JSON 用 `unity-dev` 的
+[Flipbook 匯入參考](Skills/unity-dev/references/flipbook-import.md)轉成 Sprite 與 AnimationClip。
+
 只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
 工作室流程型 skills 綁定其他專案的 hooks 與文件結構。取捨紀錄見
 `Documentation~/Skill-Audit-2026-12-11-gamedev.md`。
