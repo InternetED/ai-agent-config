@@ -107,6 +107,18 @@ description: A skill with no trigger text.
   assert.match(result.stderr, /empty Use when: Skills\/blank\/SKILL.md/);
   fs.rmSync(path.join(fixture, "Skills", "blank"), { recursive: true, force: true });
 
+  // An explicit-only Skill needs no trigger, and another source may own an excluded name.
+  write(path.join(fixture, "Skills", "blank", "SKILL.md"), "---\nname: blank\ndescription: No trigger text.\ndisable-model-invocation: true\n---\n");
+  provenance.sources.other = { ...provenance.sources.external, skills: ["blank"], skillPaths: { blank: "skills/blank" } };
+  provenance.sources.external.excludedSkills = ["blank"];
+  writeProvenance();
+  result = runHealth(fixture);
+  assert.equal(result.status, 0, result.stderr);
+  delete provenance.sources.other;
+  delete provenance.sources.external.excludedSkills;
+  writeProvenance();
+  fs.rmSync(path.join(fixture, "Skills", "blank"), { recursive: true, force: true });
+
   // Overlay name mismatch.
   write(
     path.join(fixture, "overlays", "demo", "SKILL.md"),

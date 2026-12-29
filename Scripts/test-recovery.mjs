@@ -31,7 +31,7 @@ if (HOOK === "crash-copy") fs.cpSync = (from, to, options) => {
   process.exit(99);
 };
 if (HOOK === "crash-prune") fs.rmSync = (target, options) => {
-  if (target.includes("wizard")) process.exit(99);
+  if (target.includes("rtk")) process.exit(99);
   return rmSync(target, options);
 };
 if (HOOK === "crash-before-final-state") fs.renameSync = (from, to) => {
@@ -62,7 +62,7 @@ function createFixture(name) {
   for (const entry of ["Scripts", "Config", "package.json"]) {
     fs.cpSync(path.join(sourceRoot, entry), path.join(packageRoot, entry), { recursive: true });
   }
-  for (const skill of ["grilling", "wizard"]) {
+  for (const skill of ["grilling", "rtk"]) {
     fs.cpSync(path.join(sourceRoot, "Skills", skill), path.join(packageRoot, "Skills", skill), { recursive: true });
   }
   const manifest = path.join(packageRoot, "Config", "mcp.servers.json");
@@ -102,10 +102,10 @@ try {
   {
     const f = createFixture("crash-prune");
     ok(f.install());
-    fs.rmSync(path.join(f.packageRoot, "Skills", "wizard"), { recursive: true });
+    fs.rmSync(path.join(f.packageRoot, "Skills", "rtk"), { recursive: true });
     interrupted(f.install(["--prune"], "crash-prune"));
     ok(f.install());
-    for (const client of [".agents", ".claude"]) assert.equal(fs.existsSync(f.skill("wizard", client)), false, "a retry must finish pruning");
+    for (const client of [".agents", ".claude"]) assert.equal(fs.existsSync(f.skill("rtk", client)), false, "a retry must finish pruning");
   }
   {
     const f = createFixture("crash-state");
@@ -121,15 +121,15 @@ try {
     const f = createFixture("without-prune");
     f.setServers({ docs });
     ok(f.install());
-    fs.rmSync(path.join(f.packageRoot, "Skills", "wizard"), { recursive: true });
+    fs.rmSync(path.join(f.packageRoot, "Skills", "rtk"), { recursive: true });
     f.setServers({});
     ok(f.install([]));
-    assert.equal(fs.existsSync(f.skill("wizard")), true);
+    assert.equal(fs.existsSync(f.skill("rtk")), true);
     f.setServers({ docs: { ...docs, command: "docs-v2" } });
     ok(f.install([]));
     f.setServers({});
     ok(f.install());
-    assert.equal(fs.existsSync(f.skill("wizard")), false, "a later --prune must remove a Skill dropped earlier");
+    assert.equal(fs.existsSync(f.skill("rtk")), false, "a later --prune must remove a Skill dropped earlier");
     assert.equal(f.readClaude().mcpServers.docs, undefined, "a later --prune must remove an MCP server dropped earlier");
     assert.deepEqual(f.readState().skillNames, ["grilling"]);
   }
@@ -170,8 +170,8 @@ try {
     const linked = path.join(f.home, "linked");
     fs.mkdirSync(linked);
     fs.writeFileSync(path.join(linked, "mine.txt"), "keep");
-    fs.mkdirSync(path.dirname(f.skill("wizard")), { recursive: true });
-    fs.symlinkSync(linked, f.skill("wizard"), "junction");
+    fs.mkdirSync(path.dirname(f.skill("rtk")), { recursive: true });
+    fs.symlinkSync(linked, f.skill("rtk"), "junction");
     assert.equal(f.install().status, 1);
     ok(f.install(["--force"]));
     assert.deepEqual(fs.readdirSync(linked), ["mine.txt"], "replacing a link must not touch its target");
@@ -186,12 +186,12 @@ try {
     assert.match(result.stderr, /simulated rename failure/);
     const stages = fs.readdirSync(f.packageRoot).filter((name) => name.startsWith(".sync-upstreams-stage-"));
     if (hook === "promote-fails") {
-      assert.equal(fs.existsSync(path.join(f.packageRoot, "Skills", "wizard", "SKILL.md")), true);
+      assert.equal(fs.existsSync(path.join(f.packageRoot, "Skills", "rtk", "SKILL.md")), true);
       assert.deepEqual(stages, []);
     } else {
       assert.match(result.stderr, /Rollback is incomplete/);
       assert.equal(stages.length, 1, "the only backup must be kept");
-      assert.equal(fs.existsSync(path.join(f.packageRoot, stages[0], ".backup", "Skills", "wizard", "SKILL.md")), true);
+      assert.equal(fs.existsSync(path.join(f.packageRoot, stages[0], ".backup", "Skills", "rtk", "SKILL.md")), true);
     }
   }
   console.log("Recovery tests passed: interrupted installs, concurrent saves, ownership, and incomplete rollback.");

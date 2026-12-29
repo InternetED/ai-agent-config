@@ -1,6 +1,7 @@
 ---
 name: find-skills
-description: "Use when discovering or installing additional agent skills from the open skills ecosystem; not for selecting among workflows already bundled in this project (use ask-matt)."
+description: "Use when discovering or installing additional agent skills from the open skills ecosystem; not for selecting among workflows already bundled in this project (use poteto-help)."
+disable-model-invocation: true
 ---
 
 # Find Skills

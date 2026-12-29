@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Make [pstack](https://github.com/cursor/plugins/tree/main/pstack) the main engineering workflow: import 59 of its 60 Skills for Claude Code and Codex, refreshed by `npm run upstreams`. Start with `/poteto-mode`. They run only when you name them. `HARNESS.md` keeps this pack's rule that nothing is pushed, opened as a PR, or merged unless you ask.
+- **Breaking:** remove 32 Skills that pstack covers or that went unused, including the whole Matt Pocock spec, ticket, and triage flow. `tdd` and `teach` now load the pstack versions. 13 other Skills remain, and only 8 Skills in the pack can start on their own, down from 38. See `Documentation~/Skill-Audit-2026-12-29-pstack.md`.
+- Refresh only the listed Matt Pocock Skills in `npm run upstreams`; new upstream Skills are no longer added automatically.
+- Remove dated prompt text: `writing-for-agents` now fixes a weak instruction with a checkable criterion instead of a louder word, `ce-commit` and `manage-ai-agent-config` no longer mention Skills that do not exist, and `manage-ai-agent-config` opens a Draft PR only when asked.
 - Add a `flipbook-import.md` reference to `unity-dev`: an Editor script that turns a sprite sheet PNG plus Aseprite-style JSON into sliced sprites and animation clips with per-frame timing, looping, pivot, and events. Checked on Unity 6000.3.30f1 with a generated character. Document agent-sprite-forge as an optional external plugin for making the art; none of its files are bundled.
 - Delegate by size of work in three Skills: `ea` does work that takes only a handful of tool calls itself, `research` reads directly when one or two sources settle the question or when it already runs in a subagent, and `improve-codebase-architecture` uses a sub-agent only for wide surveys. `ea` now has a full `SKILL.md` overlay, so upstream body edits need manual reconciling. Drop the generic first step from `find-skills` and the feature list from `agent-browser`.
 

@@ -4,11 +4,19 @@ This package bundles selected work from the following open-source projects.
 `upstreams.lock.json` is the authoritative per-Skill source/path/revision registry;
 this file records attribution, licensing, and local adaptation rather than duplicate pins.
 
+## cursor/plugins — pstack
+
+- Source: https://github.com/cursor/plugins/tree/main/pstack
+- Pinned commit: `upstreams.lock.json` → `sources.pstack.commit`
+- Included: the generated `harness/pstack/claude-code` tree, except names in `excludedSkills`, the guide images, and the `statechart` test fixtures
+- Local adaptation: shared docs and agents relocated into `Skills/poteto-mode`, links rewritten, Codex invocation policies added by `Scripts/pstack.mjs`; client and package rules in `overlays/poteto-mode/HARNESS.md`
+- License: MIT; see `Licenses/pstack-LICENSE`
+
 ## mattpocock/skills
 
 - Source: https://github.com/mattpocock/skills
 - Pinned commit: `upstreams.lock.json` → `sources.mattpocock-skills.commit`
-- Included: every directory below `skills/` containing a `SKILL.md`, regardless of maturity category
+- Included: `code-review`, `grilling`, `writing-for-agents`
 - License: MIT; see `Licenses/mattpocock-skills-LICENSE`
 
 ## everyinc/compound-engineering-plugin
@@ -43,15 +51,6 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - Local adaptation: frontend routing via `overlays/frontend-design/SKILL.md`; the modified Skill carries a local-change notice.
 - License: Apache-2.0; retain the original `LICENSE.txt` in each included Skill directory
 - Excluded: proprietary document-format Skills; no document-format code/assets or upstream bundled media/font dependencies are redistributed
-
-## humanlayer/skills
-
-- Source: https://github.com/humanlayer/skills
-- Pinned commit: `upstreams.lock.json` → `sources.humanlayer-skills.commit`
-- Included: `plugins/show-me/skills/show-me/SKILL.md` and `agents/openai.yaml`
-- Local adaptation: explicit Use when / Not for boundaries, cross-platform HTML opening and headless delivery, and rendered-artifact verification in `Skills/show-me/SKILL.md`
-- License: MIT; retain `Skills/show-me/LICENSE.txt` with installed copies
-- Update policy: standalone import, not refreshed by `npm run upstreams`
 
 ## Ideas adapted into `unity-dev`
 

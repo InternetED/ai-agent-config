@@ -5,12 +5,12 @@ description: Create a git commit with a clear, value-communicating message. Use 
 
 # Git Commit
 
-Create well-crafted local commit(s) from the current working tree. **No push and no PR** — this collection has no ship-flow companion skill; stop after local commit(s) unless the user separately asks to push or open a PR.
+Create well-crafted local commit(s) from the current working tree. **No push and no PR**: stop after local commit(s) unless the user separately asks to push or open a PR.
 
 ## Use when / Not for
 
 - **Use when:** the user asks to commit or save current staged/unstaged work with a repo-appropriate message.
-- **Not for:** push, force-push, opening or merging a PR, or rewriting published history. Do not invent a push/PR companion skill name.
+- **Not for:** push, force-push, opening or merging a PR, or rewriting published history.
 
 **Done when:** each logical change is committed with an explicit file list and a message that states the outcome, and `git status` is clean of those changes. **Stop when:** the tree is clean (nothing to commit).
 

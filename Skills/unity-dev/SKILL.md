@@ -10,7 +10,7 @@ The C# is rarely the hard part. The Editor sits between a file and its effect: s
 ## Use when / Not for
 
 - **Use when:** starting a Unity project, writing or fixing gameplay scripts, moving or renaming assets, editing scenes and prefabs, proving a Unity change works, chasing frame-time or "only in the build" problems, tuning how an action feels, prototyping a mechanic, playtesting a level or core loop, or qualifying a player build on target hardware.
-- **Not for:** command flags of the `unity` CLI or the Unity pipeline MCP (`unity command --query <word>`, `<command> --help`, or the official `unity-pipeline` skill own those); generic C# design (`codebase-design`); bug hunts with no known cause (`diagnosing-bugs`, then come back here for the Unity loop).
+- **Not for:** command flags of the `unity` CLI or the Unity pipeline MCP (`unity command --query <word>`, `<command> --help`, or the official `unity-pipeline` skill own those); generic C# design (`architect`); bug hunts with no known cause (the Bug fix playbook in `poteto-mode`, then come back here for the Unity loop).
 
 ## Before editing
 

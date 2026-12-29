@@ -7,6 +7,7 @@ import process from "node:process";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { applyOverlays } from "./overlays.mjs";
+import { convertPstack } from "./pstack.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const packageRoot = path.resolve(scriptDirectory, "..");
@@ -24,6 +25,7 @@ function parseArguments(argv) {
     overlaysOnly: false,
     mattRef: "main",
     compoundRef: "main",
+    pstackRef: "main",
     scope: null,
     home: os.homedir(),
     project: process.cwd(),
@@ -35,6 +37,7 @@ function parseArguments(argv) {
     else if (argument === "--overlays-only") options.overlaysOnly = true;
     else if (argument === "--matt-ref") options.mattRef = argv.shift() ?? fail("--matt-ref requires a value");
     else if (argument === "--compound-ref") options.compoundRef = argv.shift() ?? fail("--compound-ref requires a value");
+    else if (argument === "--pstack-ref") options.pstackRef = argv.shift() ?? fail("--pstack-ref requires a value");
     else if (argument === "--scope") options.scope = argv.shift() ?? fail("--scope requires user or project");
     else if (argument === "--home") options.home = path.resolve(argv.shift() ?? fail("--home requires a path"));
     else if (argument === "--project") options.project = path.resolve(argv.shift() ?? fail("--project requires a path"));
@@ -212,18 +215,21 @@ if (options.overlaysOnly) {
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-config-upstreams-"));
   try {
     const lock = readLock();
-    const protectedLocalNames = new Set([
+    const namesOwnedOutside = (sourceId) => new Set([
       ...Object.keys(lock.localSkills),
-      ...Object.entries(lock.sources).filter(([id]) => id !== "mattpocock-skills").flatMap(([, source]) => source.skills),
+      ...Object.entries(lock.sources).filter(([id]) => id !== sourceId).flatMap(([, source]) => source.skills),
     ]);
+    const protectedLocalNames = namesOwnedOutside("mattpocock-skills");
     const mattRoot = path.join(temporaryRoot, "mattpocock-skills");
     const compoundRoot = path.join(temporaryRoot, "compound-engineering");
     const mattCommit = cloneAtRef(lock.sources["mattpocock-skills"].repository, options.mattRef, mattRoot);
     const compoundCommit = cloneAtRef(lock.sources["compound-engineering-plugin"].repository, options.compoundRef, compoundRoot);
+    const pstackRoot = path.join(temporaryRoot, "cursor-plugins");
+    const pstackCommit = cloneAtRef(lock.sources.pstack.repository, options.pstackRef, pstackRoot);
 
     const mattDirectories = findSkillDirectories(path.join(mattRoot, "skills"));
-    const excludedNames = new Set(lock.sources["mattpocock-skills"].excludedSkills ?? []);
-    const importedDirectories = mattDirectories.filter((directory) => !excludedNames.has(path.basename(directory)));
+    const selectedNames = new Set(lock.sources["mattpocock-skills"].skills);
+    const importedDirectories = mattDirectories.filter((directory) => selectedNames.has(path.basename(directory)));
     const seen = new Set();
     const candidates = [];
     for (const source of importedDirectories) {
@@ -239,18 +245,30 @@ if (options.overlaysOnly) {
     convertToPortableSkill(commitSource);
     candidates.push({ source: "everyinc/compound-engineering-plugin", name: "ce-commit", path: commitSource });
 
+    const pstackOutput = path.join(temporaryRoot, "pstack-skills");
+    const pstackSkills = convertPstack(pstackRoot, pstackOutput, { excludedSkills: lock.sources.pstack.excludedSkills });
+    const ownedOutsidePstack = new Set([...namesOwnedOutside("pstack"), ...seen]);
+    for (const name of pstackSkills) {
+      if (ownedOutsidePstack.has(name)) fail(`pstack skill '${name}' conflicts with a skill from another source`);
+      candidates.push({ source: "cursor/plugins pstack", name, path: path.join(pstackOutput, name) });
+    }
+
     const previousMattSkills = lock.sources["mattpocock-skills"].skills ?? [];
     const currentMattSkills = [...seen].sort();
-    const removed = previousMattSkills.filter((name) => !seen.has(name));
+    const removed = [
+      ...previousMattSkills.filter((name) => !seen.has(name)),
+      ...(lock.sources.pstack.skills ?? []).filter((name) => !pstackSkills.includes(name)),
+    ].filter((name) => !candidates.some((candidate) => candidate.name === name));
     const changed = candidates.filter((candidate) => differs(candidate.path, safeSkillPath(skillsRoot, candidate.name)));
 
     if (changed.length === 0 && removed.length === 0) console.log("Imported skills already match the requested upstream refs.");
     else {
       console.log("Upstream changes detected:");
       for (const candidate of changed) console.log(`  update  ${candidate.name} (${candidate.source})`);
-      for (const name of removed) console.log(`  remove  ${name} (${excludedNames.has(name) ? "excluded locally" : "removed from mattpocock/skills"})`);
+      for (const name of removed) console.log(`  remove  ${name} (excluded locally or removed upstream)`);
     }
-    if (excludedNames.size > 0) console.log(`Excluded by upstreams.lock.json: ${[...excludedNames].join(", ")}`);
+    const allExcluded = lock.sources.pstack.excludedSkills ?? [];
+    if (allExcluded.length > 0) console.log(`Excluded by upstreams.lock.json: ${allExcluded.join(", ")}`);
     console.log("Durable local skills are protected and are never overwritten.");
     console.log("disable-model-invocation is passed through from upstream; overlays/ may re-assert local keys after apply.");
 
@@ -266,6 +284,7 @@ if (options.overlaysOnly) {
         for (const name of removed) fs.rmSync(safeSkillPath(stagedSkillsRoot, name), { recursive: true, force: true });
         fs.copyFileSync(path.join(mattRoot, "LICENSE"), path.join(stagingRoot, "Licenses", "mattpocock-skills-LICENSE"));
         fs.copyFileSync(path.join(compoundRoot, "LICENSE"), path.join(stagingRoot, "Licenses", "compound-engineering-LICENSE"));
+        fs.copyFileSync(path.join(pstackRoot, "harness", "pstack", "claude-code", "LICENSE"), path.join(stagingRoot, "Licenses", "pstack-LICENSE"));
 
         lock.updatedAt = new Date().toISOString().slice(0, 10);
         lock.sources["mattpocock-skills"].commit = mattCommit;
@@ -276,6 +295,9 @@ if (options.overlaysOnly) {
         lock.sources["compound-engineering-plugin"].commit = compoundCommit;
         lock.sources["compound-engineering-plugin"].skills = ["ce-commit"];
         lock.sources["compound-engineering-plugin"].skillPaths = { "ce-commit": "skills/ce-commit" };
+        lock.sources.pstack.commit = pstackCommit;
+        lock.sources.pstack.skills = pstackSkills;
+        lock.sources.pstack.skillPaths = Object.fromEntries(pstackSkills.map((name) => [name, `harness/pstack/claude-code/skills/${name}`]));
         writeLock(stagingRoot, lock);
 
         runOverlays(stagingRoot, "Post-upstream");
@@ -285,12 +307,13 @@ if (options.overlaysOnly) {
           "Skills",
           path.join("Licenses", "mattpocock-skills-LICENSE"),
           path.join("Licenses", "compound-engineering-LICENSE"),
+          path.join("Licenses", "pstack-LICENSE"),
           "upstreams.lock.json",
         ]);
       });
 
       if (options.install) run(process.execPath, [path.join(scriptDirectory, "sync.mjs"), ...installArgs]);
-      console.log(`Updated upstream lock to mattpocock/skills@${mattCommit} and compound-engineering-plugin@${compoundCommit}.`);
+      console.log(`Updated upstream lock to mattpocock/skills@${mattCommit}, compound-engineering-plugin@${compoundCommit}, and cursor/plugins@${pstackCommit}.`);
     }
   } catch (error) {
     console.error(`Error: ${error.message}`);
