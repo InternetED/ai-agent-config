@@ -4,7 +4,207 @@ Maintain MCP servers and Agent Skills once, then install the same definitions
 for Claude Code and Codex. The public Git repository is the source of truth and
 can be run directly with Node.js on Windows, macOS, and Linux.
 
-快速閱讀：[Skills 使用指南](#skills-使用指南) · [其他 skills](#其他-skills)
+[快速上手](#快速上手) · [完整 skills 清單](#完整-skills-清單) · [Unity](#遊戲開發unity) · [Install](#install) · [Update](#update)
+
+## 快速上手
+
+1. **安裝**（需要 Node.js 18 以上），依提示選擇 user 或 project scope：
+
+   ```sh
+   npx --yes github:InternetED/ai-agent-config
+   ```
+
+2. **重開** Claude Code 或 Codex。
+3. **拿一個小任務試跑**，寫下目標和完成條件：
+
+   ```text
+   /poteto-mode 標為已讀後重新整理，狀態又變成未讀。
+   先重現，再修正根因。完成條件：重新整理後仍是已讀，並附上執行證據。
+   ```
+
+`/poteto-mode` 是主入口。它會挑選對應的流程（修錯、功能、重構、效能、調查等），
+並在需要時執行其他 skills，所以不用自己排順序。小而明確的修改直接說就好，不必用任何 skill。
+
+### 照情境複製
+
+把 `<…>` 換成你的內容。Codex 請把開頭的 `/` 改成 `$`。
+
+| 我想要… | 輸入 |
+| --- | --- |
+| 釐清還很模糊的想法 | `/ed-brainstorm <想法>。先不要實作。` |
+| 修 bug | `/poteto-mode <症狀>。先重現，再修正並驗證。` |
+| 做新功能 | `/poteto-mode 新增 <行為>。完成條件：<怎樣算完成>。` |
+| 規劃大型功能 | `/poteto-mode 把 <需求> 寫成多階段計畫，每階段都要能驗證。先不要實作。` |
+| 重構 | `/poteto-mode 把 <程式碼> 整理成 <目標>，行為不變，並證明前後一致。` |
+| 改善效能 | `/poteto-mode <操作> 要 <時間>。找出量測到的原因，修正後給我前後數字。` |
+| 看懂程式 | `/how <子系統> 怎麼運作？` |
+| 知道當初為何這樣寫 | `/why <設計或數值> 為什麼是這樣？` |
+| 找出改動裡的真問題 | `/interrogate 這個分支。先不要修改。` |
+| 對照規範和規格審查 | `/code-review 這個分支` |
+| 建立本地 commit | `/ce-commit` |
+| 接回之前的工作 | `/recall 我上週在 <主題> 的進度` |
+| 不知道該用哪個 | `/poteto-help <你的情況>` |
+
+### 先知道這四件事
+
+- **多數 skills 要點名**：72 個裡只有 8 個會自動啟動，其餘要輸入名稱。
+  換新任務時，請重新輸入 `/poteto-mode`。
+- **不會自行推送**：你沒有在該任務中要求，就不會 push、開 PR 或合併。這是本庫加在
+  [HARNESS.md](Skills/poteto-mode/HARNESS.md) 的規則，與 pstack 上游不同。
+- **會多用 token**：pstack 會啟動多個代理。Claude Code 可以執行一次 `/setup-pstack`，
+  調整各角色的模型與推理預算；Codex 不適用。
+- **pstack 原本為 Cursor 設計**：少數步驟依賴 Cursor 專屬功能，在這裡會略過並註明。
+
+## 完整 skills 清單
+
+共 72 個：59 個來自 [pstack](https://github.com/cursor/plugins/tree/main/pstack)，
+13 個補足它沒有的部分。不必背，需要時再查。名稱連結到各自的完整規則。
+
+### 自動啟動（8 個）
+
+| Skill | 用途 |
+| --- | --- |
+| [grilling](Skills/grilling/SKILL.md) | 持續追問計畫與假設；不寫檔、不實作 |
+| [code-review](Skills/code-review/SKILL.md) | 對照 repo 規範與原規格審查改動 |
+| [ce-commit](Skills/ce-commit/SKILL.md) | 建立本地 commit；不 push、不開 PR |
+| [frontend-design](Skills/frontend-design/SKILL.md) | 網頁 UI 的視覺方向、排版與互動 |
+| [agent-browser](Skills/agent-browser/SKILL.md) | 操作網站、截圖與瀏覽器 QA；CLI 需另行安裝 |
+| [writing-for-agents](Skills/writing-for-agents/SKILL.md) | 編寫 skills、`AGENTS.md` 等給代理看的文件 |
+| [codegraph](Skills/codegraph/SKILL.md) | 替尚無索引的 Git 專案建立 CodeGraph 索引 |
+| [unity-dev](Skills/unity-dev/SKILL.md) | Unity 開發與驗證，見[下方說明](#遊戲開發unity) |
+
+### 點名使用：pstack
+
+**入口與設定**
+
+| Skill | 用途 |
+| --- | --- |
+| [poteto-mode](Skills/poteto-mode/SKILL.md) | 非瑣碎任務的主入口 |
+| [poteto-help](Skills/poteto-help/SKILL.md) | 依情況建議 skill 與提示詞 |
+| [setup-pstack](Skills/setup-pstack/SKILL.md) | 設定各角色的模型與推理預算（Claude Code） |
+| [automate-me](Skills/automate-me/SKILL.md) | 把你的工作習慣整理成個人專屬的 mode skill |
+
+**動手前：說清楚、看懂、設計**
+
+| Skill | 用途 |
+| --- | --- |
+| [in-your-own-words](Skills/in-your-own-words/SKILL.md) | 讓代理重述你的目標，確認沒有誤解 |
+| [sharpen](Skills/sharpen/SKILL.md) | 把提示詞改寫得更深入，而不是更大 |
+| [reframe](Skills/reframe/SKILL.md) | 找出領域的專業用語，再用它重寫你的描述 |
+| [how](Skills/how/SKILL.md) | 程式怎麼運作、新程式該放哪裡 |
+| [why](Skills/why/SKILL.md) | 當初為什麼這樣設計，附出處 |
+| [teach](Skills/teach/SKILL.md) | 用白話把一個主題或改動完整講懂 |
+| [architect](Skills/architect/SKILL.md) | 寫程式前先定型別、介面與模組結構 |
+
+**執行與多代理**
+
+| Skill | 用途 |
+| --- | --- |
+| [figure-it-out](Skills/figure-it-out/SKILL.md) | 大型遷移，或沒有現成流程可套用的工作 |
+| [swarm](Skills/swarm/SKILL.md) | 分工給多個代理平行處理，彙整成一份報告 |
+| [arena](Skills/arena/SKILL.md) | 多個代理做同一題，擇優後融合 |
+| [tdd](Skills/tdd/SKILL.md) | 測試成本低時，先寫會失敗的測試再修 |
+| [typescript-best-practices](Skills/typescript-best-practices/SKILL.md) | 讀寫 `.ts`／`.tsx` 的準則 |
+| [show-me-your-work](Skills/show-me-your-work/SKILL.md) | 長時間或無人看管的工作，留下決策紀錄 |
+
+**審查與驗證**
+
+| Skill | 用途 |
+| --- | --- |
+| [interrogate](Skills/interrogate/SKILL.md) | 用對抗式審查找出改動或設計的問題 |
+| [blast-radius](Skills/blast-radius/SKILL.md) | 改動可能弄壞哪些其他地方 |
+| [no-comments](Skills/no-comments/SKILL.md) | 審查並清理程式碼註解 |
+| [benchmark-checklist](Skills/benchmark-checklist/SKILL.md) | 採信或回報效能數字前的檢查 |
+| [create-verification-skill](Skills/create-verification-skill/SKILL.md) | 產生能像使用者一樣操作 app 的驗證 skill |
+| [maintain-verification-skill](Skills/maintain-verification-skill/SKILL.md) | 讓上述驗證 skill 跟上程式變動 |
+| [create-formal-verification-skill](Skills/create-formal-verification-skill/SKILL.md) | 產生形式驗證 skill，用於出錯代價高、測試難涵蓋的程式 |
+| [maintain-formal-verification-skill](Skills/maintain-formal-verification-skill/SKILL.md) | 程式改動後，更新形式驗證 |
+| [statechart](Skills/statechart/SKILL.md) | 檢查 TLA+ 模型或 Lean 4 證明，並畫成圖 |
+
+**進度、寫作與改進**
+
+| Skill | 用途 |
+| --- | --- |
+| [recall](Skills/recall/SKILL.md) | 從對話紀錄與現況找回工作脈絡 |
+| [ketchup](Skills/ketchup/SKILL.md) | 整理你上次發言後的進展與待決事項 |
+| [ketchup-video](Skills/ketchup-video/SKILL.md) | 同上，另附有字幕的短影片 |
+| [bro](Skills/bro/SKILL.md) | 用白話重講上一則回覆 |
+| [unslop](Skills/unslop/SKILL.md) | 去除文字裡的 AI 腔 |
+| [technical-writing](Skills/technical-writing/SKILL.md) | 撰寫或審查技術文件的標準 |
+| [reflect](Skills/reflect/SKILL.md) | 把這次對話的教訓寫進既有 skill |
+| [correct](Skills/correct/SKILL.md) | 找出代理反覆犯的錯，讓它無法再發生 |
+| [no-prose](Skills/no-prose/SKILL.md) | 把給代理看的規則改成程式、lint 或測試，並精簡其餘文字 |
+
+<details>
+<summary>24 個 <code>principle-*</code> 原則（由 <code>/poteto-mode</code> 視需要讀取，通常不必自己呼叫）</summary>
+
+- [principle-attack-the-premise](Skills/principle-attack-the-premise/SKILL.md)
+- [principle-boundary-discipline](Skills/principle-boundary-discipline/SKILL.md)
+- [principle-build-the-lever](Skills/principle-build-the-lever/SKILL.md)
+- [principle-encode-lessons-in-structure](Skills/principle-encode-lessons-in-structure/SKILL.md)
+- [principle-exhaust-the-design-space](Skills/principle-exhaust-the-design-space/SKILL.md)
+- [principle-experience-first](Skills/principle-experience-first/SKILL.md)
+- [principle-explain-the-number](Skills/principle-explain-the-number/SKILL.md)
+- [principle-fix-root-causes](Skills/principle-fix-root-causes/SKILL.md)
+- [principle-foundational-thinking](Skills/principle-foundational-thinking/SKILL.md)
+- [principle-guard-the-context-window](Skills/principle-guard-the-context-window/SKILL.md)
+- [principle-laziness-protocol](Skills/principle-laziness-protocol/SKILL.md)
+- [principle-make-operations-idempotent](Skills/principle-make-operations-idempotent/SKILL.md)
+- [principle-migrate-callers-then-delete-legacy-apis](Skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md)
+- [principle-minimize-reader-load](Skills/principle-minimize-reader-load/SKILL.md)
+- [principle-model-the-domain](Skills/principle-model-the-domain/SKILL.md)
+- [principle-never-block-on-the-human](Skills/principle-never-block-on-the-human/SKILL.md)
+- [principle-outcome-oriented-execution](Skills/principle-outcome-oriented-execution/SKILL.md)
+- [principle-prove-it-works](Skills/principle-prove-it-works/SKILL.md)
+- [principle-redesign-from-first-principles](Skills/principle-redesign-from-first-principles/SKILL.md)
+- [principle-separate-before-serializing-shared-state](Skills/principle-separate-before-serializing-shared-state/SKILL.md)
+- [principle-sequence-verifiable-units](Skills/principle-sequence-verifiable-units/SKILL.md)
+- [principle-subtract-before-you-add](Skills/principle-subtract-before-you-add/SKILL.md)
+- [principle-test-behavior-not-implementation](Skills/principle-test-behavior-not-implementation/SKILL.md)
+- [principle-type-system-discipline](Skills/principle-type-system-discipline/SKILL.md)
+
+</details>
+
+### 點名使用：其他
+
+| Skill | 用途 |
+| --- | --- |
+| [ed-brainstorm](Skills/ed-brainstorm/SKILL.md) | 把模糊構想收斂成決策摘要，再交給 `/poteto-mode` |
+| [security-review](Skills/security-review/SKILL.md) | 檢查權限、輸入與秘密等安全風險 |
+| [find-skills](Skills/find-skills/SKILL.md) | 搜尋、評估並安裝外部 skills |
+| [manage-ai-agent-config](Skills/manage-ai-agent-config/SKILL.md) | 維護本庫的 Skills 與 MCP 定義 |
+| [rtk](Skills/rtk/SKILL.md) | 設定、檢查或移除 RTK 輸出壓縮 |
+
+已移除的 32 個 skills 與替代方式，見[匯入稽核](Documentation~/Skill-Audit-2026-12-29-pstack.md)。
+
+### 遊戲開發（Unity）
+
+| Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
+| --- | --- | --- |
+| [codegraph](Skills/codegraph/SKILL.md) | 開始處理尚無 `.codegraph/` 的 Git 專案時，自動建立 CodeGraph 索引 | 不索引非 Git 資料夾、沒有程式碼的專案，或已聲明不使用的專案 |
+| [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、2D 世界（Sprite、排序、Tilemap、2D 物理、像素鏡頭、2D 光）、UI（uGUI／UI Toolkit、字型、手機版面）、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `/poteto-mode` |
+
+要確認玩家能否自己找路、失敗後繼續玩，或主動進入下一輪時，使用 `unity-dev` 的
+[關卡與核心循環驗證](Skills/unity-dev/references/feel-and-playtest.md#level-and-core-loop-validation)。
+
+要驗收出貨版本時，使用 `unity-dev` 的[真機 QA 與發行參考](Skills/unity-dev/references/release-and-device-qa.md)，
+以實際發行候選版驗證全新安裝、升級保留存檔與中斷後恢復；Editor 通過不等於可出貨。
+
+需要 2D 角色動畫時，可另外安裝選用的外部 plugin [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)
+產圖；它不隨本庫安裝，也不收錄在 `Skills/`。在 Unity 專案目錄執行：
+
+```sh
+claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
+claude plugin install agent-sprite-forge@agent-sprite-forge --scope project
+```
+
+它需要 Python（`numpy`、`Pillow`、`scipy`）與能產圖的來源，例如已登入的 Codex CLI；會消耗該服務的額度，
+設定了供應商 API key 時則會直接付費。產出的 PNG＋JSON 用 `unity-dev` 的
+[Flipbook 匯入參考](Skills/unity-dev/references/flipbook-import.md)轉成 Sprite 與 AnimationClip。
+
+只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
+工作室流程型 skills 綁定其他專案的 hooks 與文件結構。取捨紀錄見
+`Documentation~/Skill-Audit-2026-12-11-gamedev.md`。
 
 ## Install
 
@@ -38,130 +238,6 @@ replacing unrelated settings. It rejects unmanaged MCP name collisions and
 validates configuration and Skill destinations before writing. It creates
 backups before changing MCP configuration and stores environment-variable names,
 never credentials.
-
-## Skills 使用指南
-
-**不用記住所有 skill。先說清楚目標、目前的未知，以及這次要交付什麼。**
-本庫目前 72 個 skills，以 [pstack](https://github.com/cursor/plugins/tree/main/pstack)
-為主軸：59 個來自 pstack，13 個補足它沒有的部分。
-只有 8 個會常駐在模型的 context，其餘要點名才會載入。名稱連結指向各自的完整使用規則。
-
-### 從 `/poteto-mode` 開始
-
-**非瑣碎的工程任務，先輸入 `/poteto-mode`，再寫目標與怎樣算完成。** 它會挑選對應的
-playbook（修錯、功能、重構、效能、原型、調查等），並在需要時執行其他 pstack skills。
-
-```mermaid
-flowchart TD
-    A[現在卡在哪裡？] --> B[需求或取捨不清楚]
-    A --> C[知道要做什麼，或程式異常]
-    A --> D[已有成果，想檢查]
-    A --> E[不知道用哪個]
-    B --> F[ed-brainstorm：收斂成決策]
-    F --> C
-    C --> G[poteto-mode：選 playbook、實作、驗證]
-    D --> H[interrogate：找出能實際重現的問題]
-    D --> I[code-review：對照標準與規格]
-    E --> J[poteto-help：建議 skill 與提示詞]
-```
-
-- **小而明確的修改**：直接說，不必啟動任何 skill。
-- **大型功能**：`/ed-brainstorm` 收斂需求 → `/poteto-mode` 先寫多階段計畫，再逐項實作。
-- **計畫想被挑戰**：`grilling` 會持續追問，直到假設都攤開。
-- **需要明確點名**：pstack 都不會自動啟動，請自己輸入 `/名稱`（Codex 用 `$名稱`）。
-- **模型分工**：Claude Code 可先跑一次 `/setup-pstack`，選擇各角色的模型與推理預算。多代理流程會用較多 token。
-- **不會自行推送**：未經你在該任務中要求，不 push、不開 PR、不合併。這是本庫加在
-  [HARNESS.md](Skills/poteto-mode/HARNESS.md) 的規則，與上游預設不同。
-
-### 怎麼提出請求
-
-不必依賴特定客戶端的斜線指令；可以直接說「使用 `skill-name`，幫我……」。
-是否支援 `/skill-name` 及如何載入，以客戶端為準。不要只給 skill 名稱而省略目標：
-
-```text
-使用 ed-brainstorm。
-目標：新增團隊通知功能。
-未知：還沒決定通知誰、何時通知。
-這次交付：釐清需求與決策，不要實作。
-```
-
-```text
-/poteto-mode 新增「全部標為已讀」。
-已知：需求已定案，沿用現有權限與資料存取方式。
-完成條件：重新整理後仍是已讀，並附上實際執行的證據。不要提交。
-```
-
-```text
-/poteto-mode 標為已讀後重新整理，狀態又變成未讀。
-先重現，再找出根因、修復並驗證，不要只繞過畫面上的症狀。
-```
-
-### pstack 常用 skills
-
-| Skill | 使用場景 |
-| --- | --- |
-| [poteto-mode](Skills/poteto-mode/SKILL.md) | 任何非瑣碎任務的主入口 |
-| [poteto-help](Skills/poteto-help/SKILL.md) | 不確定該用哪個 pstack skill；內含完整清單 |
-| [setup-pstack](Skills/setup-pstack/SKILL.md) | 設定各角色的模型與推理預算（Claude Code） |
-| [how](Skills/how/SKILL.md)／[why](Skills/why/SKILL.md)／[teach](Skills/teach/SKILL.md) | 程式如何運作／為何這樣設計／完整講懂一個主題 |
-| [architect](Skills/architect/SKILL.md) | 寫程式前先定型別、介面與模組形狀 |
-| [arena](Skills/arena/SKILL.md)／[swarm](Skills/swarm/SKILL.md) | 多個代理做同一題再擇優／分工平行處理 |
-| [interrogate](Skills/interrogate/SKILL.md)／[blast-radius](Skills/blast-radius/SKILL.md) | 找出改動中可重現的問題／改動會波及哪裡 |
-| [tdd](Skills/tdd/SKILL.md) | 有便宜的測試路徑時，先寫失敗測試再修錯 |
-| [figure-it-out](Skills/figure-it-out/SKILL.md)／[show-me-your-work](Skills/show-me-your-work/SKILL.md) | 大型或無人看管的工作／留下可稽核的決策紀錄 |
-| [create-verification-skill](Skills/create-verification-skill/SKILL.md) | 為專案產生能實際操作 app 的驗證 skill |
-| [recall](Skills/recall/SKILL.md)／[ketchup](Skills/ketchup/SKILL.md) | 找回近期工作脈絡／整理這段對話的進展與待決事項 |
-| [reflect](Skills/reflect/SKILL.md)／[correct](Skills/correct/SKILL.md) | 把這次教訓寫進 skill／讓重複的錯誤無法再發生 |
-| [unslop](Skills/unslop/SKILL.md)／[technical-writing](Skills/technical-writing/SKILL.md)／[bro](Skills/bro/SKILL.md) | 去除 AI 腔／技術文件標準／用白話重講上一則 |
-
-24 個 `principle-*` 是單一原則，由 `poteto-mode` 視需要讀取，通常不必自己呼叫。
-被移除的 32 個 skills 與替代方式見
-[匯入稽核](Documentation~/Skill-Audit-2026-12-29-pstack.md)。
-
-### 其他 skills
-
-| Skill | 使用場景 | 啟動 |
-| --- | --- | --- |
-| [grilling](Skills/grilling/SKILL.md) | 追問計畫、觀點與假設；不寫檔、不實作 | 自動 |
-| [code-review](Skills/code-review/SKILL.md) | 對照 repo 標準與原規格審查 diff | 自動 |
-| [ce-commit](Skills/ce-commit/SKILL.md) | 建立本地 commit；不 push、不開 PR | 自動 |
-| [frontend-design](Skills/frontend-design/SKILL.md) | 網頁 UI 的視覺方向、排版與互動 | 自動 |
-| [agent-browser](Skills/agent-browser/SKILL.md) | 操作網站、截圖與瀏覽器 QA；CLI 需另行安裝 | 自動 |
-| [writing-for-agents](Skills/writing-for-agents/SKILL.md) | 編寫 skills、`AGENTS.md` 等代理文件 | 自動 |
-| [ed-brainstorm](Skills/ed-brainstorm/SKILL.md) | 將模糊構想收斂成決策摘要 | 點名 |
-| [security-review](Skills/security-review/SKILL.md) | 檢查權限、輸入、秘密等安全風險 | 點名 |
-| [find-skills](Skills/find-skills/SKILL.md) | 搜尋、評估並安裝外部 skills | 點名 |
-| [manage-ai-agent-config](Skills/manage-ai-agent-config/SKILL.md) | 維護本庫的 Skills、MCP 定義與來源 | 點名 |
-| [rtk](Skills/rtk/SKILL.md) | 設定、檢查或移除 RTK 輸出壓縮 | 點名 |
-
-### 遊戲開發（Unity）
-
-| Skill | 使用場景／交付 | 邊界：什麼時候不要用 |
-| --- | --- | --- |
-| [codegraph](Skills/codegraph/SKILL.md) | 開始處理尚無 `.codegraph/` 的 Git 專案時，自動建立 CodeGraph 索引 | 不索引非 Git 資料夾、沒有程式碼的專案，或已聲明不使用的專案 |
-| [unity-dev](Skills/unity-dev/SKILL.md) | 讓 Unity 變更真正落地：守住 `.meta`／序列化資料，依「編譯 → Console → 測試 → Play 觀察 → 可計數的人工確認」驗證；按需載入子系統陷阱、2D 世界（Sprite、排序、Tilemap、2D 物理、像素鏡頭、2D 光）、UI（uGUI／UI Toolkit、字型、手機版面）、效能量測、手感／原型／試玩參考 | 不重述 `unity` CLI 或 pipeline MCP 指令語法（看 `--help` 或官方 `unity-pipeline` skill）；根因未知先用 `/poteto-mode` |
-
-要確認玩家能否自己找路、失敗後繼續玩，或主動進入下一輪時，使用 `unity-dev` 的
-[關卡與核心循環驗證](Skills/unity-dev/references/feel-and-playtest.md#level-and-core-loop-validation)。
-
-要驗收出貨版本時，使用 `unity-dev` 的[真機 QA 與發行參考](Skills/unity-dev/references/release-and-device-qa.md)，
-以實際發行候選版驗證全新安裝、升級保留存檔與中斷後恢復；Editor 通過不等於可出貨。
-
-需要 2D 角色動畫時，可另外安裝選用的外部 plugin [agent-sprite-forge](https://github.com/0x0funky/agent-sprite-forge)
-產圖；它不隨本庫安裝，也不收錄在 `Skills/`。在 Unity 專案目錄執行：
-
-```sh
-claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills
-claude plugin install agent-sprite-forge@agent-sprite-forge --scope project
-```
-
-它需要 Python（`numpy`、`Pillow`、`scipy`）與能產圖的來源，例如已登入的 Codex CLI；會消耗該服務的額度，
-設定了供應商 API key 時則會直接付費。產出的 PNG＋JSON 用 `unity-dev` 的
-[Flipbook 匯入參考](Skills/unity-dev/references/flipbook-import.md)轉成 Sprite 與 AnimationClip。
-
-只收一個 Unity skill 是刻意的：338 項遊戲開發清單中，引擎通用知識代理本來就會，
-工作室流程型 skills 綁定其他專案的 hooks 與文件結構。取捨紀錄見
-`Documentation~/Skill-Audit-2026-12-11-gamedev.md`。
 
 ## Source of truth
 
