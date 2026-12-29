@@ -177,6 +177,8 @@ try {
   const successfulApply = createFixture("successful-apply", { protectedCandidate: unselectedName });
   const projectRoot = path.join(successfulApply.root, "project");
   const homeRoot = path.join(successfulApply.root, "home");
+  // A Windows user often has autocrlf on; imported files must still keep LF.
+  Object.assign(successfulApply.environment, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.autocrlf", GIT_CONFIG_VALUE_0: "true" });
   const successfulResult = invoke(successfulApply, ["--apply", "--install", "--scope", "project", "--project", projectRoot, "--home", homeRoot]);
   assert.equal(successfulResult.status, 0, `${successfulResult.stdout}\n${successfulResult.stderr}`);
   assert.equal(fs.readFileSync(path.join(successfulApply.root, "Licenses", "mattpocock-skills-LICENSE"), "utf8"), "fixture matt license\n");
@@ -186,6 +188,7 @@ try {
   const applied = (...parts) => path.join(successfulApply.root, "Skills", ...parts);
   assert.equal(fs.readFileSync(path.join(successfulApply.root, "Licenses", "pstack-LICENSE"), "utf8"), "fixture pstack license\n");
   assert.match(fs.readFileSync(applied("poteto-mode", "SKILL.md"), "utf8"), /\[the harness notes\]\(HARNESS\.md\)/);
+  assert.doesNotMatch(fs.readFileSync(applied("tdd", "SKILL.md"), "utf8"), /\r/, "imports must keep LF line endings");
   assert.equal(fs.existsSync(applied("poteto-mode", "HARNESS.md")), true, "the overlay must supply the harness notes");
   assert.equal(fs.existsSync(applied("poteto-mode", "subagents", "poteto-agent.md")), true);
   assert.equal(fs.existsSync(applied("poteto-mode", "docs", "guide", "images")), false);

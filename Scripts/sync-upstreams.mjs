@@ -63,7 +63,8 @@ function run(command, args, options = {}) {
 }
 
 function cloneAtRef(repository, ref, destination) {
-  run("git", ["clone", "--quiet", "--depth", "1", "--branch", ref, repository, destination]);
+  // Keep LF whatever the user's Git settings are: a CRLF shell script does not run.
+  run("git", ["-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "--quiet", "--depth", "1", "--branch", ref, repository, destination]);
   return run("git", ["-C", destination, "rev-parse", "HEAD"], { capture: true });
 }
 
