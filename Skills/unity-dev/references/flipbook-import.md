@@ -146,8 +146,9 @@ public static class FlipbookSheetImporter
         var anchor = sheet.meta.slices?.FirstOrDefault(s => s.name == "anchor");
         if (anchor == null || anchor.keys.Length == 0) return new Vector2(0.5f, 0);
         var size = sheet.frames[0].frame;
-        var p = anchor.keys[0].pivot;
-        return new Vector2((float)p.x / size.w, 1 - (float)p.y / size.h);
+        var key = anchor.keys[0];
+        // Aseprite stores the pivot relative to the slice, not the frame.
+        return new Vector2((float)(key.bounds.x + key.pivot.x) / size.w, 1 - (float)(key.bounds.y + key.pivot.y) / size.h);
     }
 
     [Serializable] class Sheet { public Frame[] frames; public Meta meta; }
@@ -158,6 +159,6 @@ public static class FlipbookSheetImporter
     [Serializable] class TagData { public Event[] events; }
     [Serializable] class Event { public string name; public int frame; }
     [Serializable] class Slice { public string name; public Key[] keys; }
-    [Serializable] class Key { public Box pivot; }
+    [Serializable] class Key { public Box bounds, pivot; }
 }
 ```

@@ -8,6 +8,34 @@ const LINK = /\]\(([^)\s]+)\)/g;
 // The line that pstack's own generator puts in every Skill that uses Cursor names.
 const ADAPTER_LINE = /^In Claude Code, read \[the Claude Code adapter\]\([^)]*\) once per session before you follow this skill\. It maps the Cursor names in pstack skills to Claude Code\.$/m;
 const HARNESS_FILE = "HARNESS.md";
+// Small fixes to imported code: [file in the pstack tree, upstream text, local text].
+// An import fails when upstream changes a patched passage, so no fix is lost silently.
+export const PATCHES = [
+  // GitHub reports UNKNOWN until it has computed mergeability, so READY must wait for it.
+  ["skills/poteto-mode/scripts/watch-pr/policy.ts", `  const pending = nonEmpty(
+    checks.checks.filter(
+      (check): check is T.PendingCheck => check.kind === "pending"
+    )
+  );
+`, `  const pendingChecks = checks.checks.filter(
+    (check): check is T.PendingCheck => check.kind === "pending"
+  );
+  if (facts.mergeable === "UNKNOWN")
+    pendingChecks.push({
+      kind: "pending",
+      name: "GitHub mergeability",
+      reportedState: "PENDING",
+      description: "GitHub has not computed mergeability yet",
+      link: "",
+      workflow: "",
+    });
+  const pending = nonEmpty(pendingChecks);
+`],
+  ["skills/poteto-mode/scripts/watch-pr/render.ts", `    return "⚠️ changes requested";
+`, `    return "⚠️ changes requested";
+  if (row.facts.mergeable === "UNKNOWN") return "⏳ computing";
+`],
+];
 
 function fail(message) {
   throw new Error(`pstack import: ${message}`);
@@ -32,6 +60,16 @@ function destinationOf(file, excluded) {
   if (top === "docs" || file === "README.md") return `poteto-mode/${file}`;
   if (top === "agents") return `poteto-mode/subagents/${file.slice("agents/".length)}`;
   return null;
+}
+
+/** Return `text` of the imported `file` with its PATCHES applied. */
+export function patchPstackText(file, text) {
+  for (const [name, upstream, local] of PATCHES) {
+    if (name !== file) continue;
+    if (text.split(upstream).length !== 2) fail(`${file} no longer has the text that PATCHES in Scripts/pstack.mjs replaces`);
+    text = text.replace(upstream, () => local);
+  }
+  return text;
 }
 
 /**
@@ -61,6 +99,10 @@ export function convertPstack(checkout, output, { excludedSkills = [] } = {}) {
     return `](${SOURCE}/tree/main/${TREE}/${directory}${suffix})`;
   });
 
+  for (const [file] of PATCHES) {
+    if (!known.has(file)) fail(`${file} is gone; update PATCHES in Scripts/pstack.mjs`);
+  }
+
   let adapted = 0;
   for (const file of files) {
     const destination = destinationOf(file, excluded);
@@ -68,6 +110,9 @@ export function convertPstack(checkout, output, { excludedSkills = [] } = {}) {
     const target = path.join(output, ...destination.split("/"));
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(tree, file), target);
+    if (PATCHES.some(([name]) => name === file)) {
+      fs.writeFileSync(target, patchPstackText(file, fs.readFileSync(target, "utf8")), "utf8");
+    }
     if (!file.endsWith(".md")) continue;
     let text = fs.readFileSync(target, "utf8");
     if (ADAPTER_LINE.test(text)) {

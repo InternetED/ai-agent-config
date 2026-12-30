@@ -69,7 +69,7 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 | 任何任務 | 寫文字用 [unslop](Skills/unslop/SKILL.md)，技術文件用 [technical-writing](Skills/technical-writing/SKILL.md)，平行分工用 [swarm](Skills/swarm/SKILL.md)，長時間工作用 [show-me-your-work](Skills/show-me-your-work/SKILL.md)，送審前用 [no-comments](Skills/no-comments/SKILL.md)，並視需要讀取 `principle-*` |
 
 以下常用 skills 不在它的流程裡，需要時請自己輸入：`/ed-brainstorm`、`/how`、`/teach`、`/sharpen`、
-`/blast-radius`、`/security-review`、`/recall`、`/reflect`、`/setup-pstack`。
+`/blast-radius`、`/security-pass`、`/recall`、`/reflect`、`/setup-pstack`。
 
 是否調用由模型判斷。一定要用某個 skill 時，直接寫進提示詞：
 
@@ -192,7 +192,7 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 | Skill | 用途 |
 | --- | --- |
 | [ed-brainstorm](Skills/ed-brainstorm/SKILL.md) | 把模糊構想收斂成決策摘要，再交給 `/poteto-mode` |
-| [security-review](Skills/security-review/SKILL.md) | 檢查權限、輸入與秘密等安全風險 |
+| [security-pass](Skills/security-pass/SKILL.md) | 檢查權限、輸入與秘密等安全風險 |
 | [find-skills](Skills/find-skills/SKILL.md) | 搜尋、評估並安裝外部 skills |
 | [manage-ai-agent-config](Skills/manage-ai-agent-config/SKILL.md) | 維護本庫的 Skills 與 MCP 定義 |
 | [rtk](Skills/rtk/SKILL.md) | 設定、檢查或移除 RTK 輸出壓縮 |
@@ -347,9 +347,10 @@ are not routed through a Bash hook. User Claude config respects RTK's
 RTK initialization is separate from Skills/MCP installation: a later RTK failure
 returns nonzero but does not roll back an already successful package install.
 Without `--rtk`, RTK is neither checked nor initialized. Omitting the flag on a
-later install does **not** disable an existing integration. To remove it, use
-`rtk init --uninstall` (Claude) or `rtk init --codex --uninstall` from the project;
-add `--global` for user scope. Review the installed version's `init --help` first.
+later install does **not** disable an existing integration. To remove a user-scope
+integration, use `rtk init --global --uninstall` (Claude) or
+`rtk init --global --codex --uninstall`. RTK 0.49.0 cannot uninstall a project setup:
+remove its block from the project's `CLAUDE.md` or `AGENTS.md` by hand.
 Unity menu and direct `sync.mjs` installs do not initialize RTK; use the CLI opt-in.
 
 ### Optional project-local SkillSpector scanner
@@ -363,7 +364,7 @@ npm run skillspector:install
 npm run skillspector -- --version
 npm run skillspector:scan
 # Scan one Skill independently:
-npm run skillspector -- scan Skills/security-review --no-llm
+npm run skillspector -- scan Skills/security-pass --no-llm
 ```
 
 The install command creates `.venv-skillspector/` with Python 3.12 (uv downloads
@@ -414,7 +415,7 @@ Run the installation command again to use the current `main` branch. Pin a
 release when reproducibility matters:
 
 ```sh
-npx --yes github:InternetED/ai-agent-config#v0.14.1
+npx --yes github:InternetED/ai-agent-config#v0.15.0
 ```
 
 Releases are automated by GitHub Actions: after a `main` merge passes validation,
@@ -430,7 +431,7 @@ npm run upstreams
 npm run upstreams -- --apply
 ```
 
-Local Skills, such as `ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-review`, and
+Local Skills, such as `ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`, and
 `unity-dev`, are protected from upstream overwrites. Durable
 edits to upstream-synced skills live under `overlays/` and are re-applied after
 `--apply`. Updates validate the staged result before replacing repository inputs.

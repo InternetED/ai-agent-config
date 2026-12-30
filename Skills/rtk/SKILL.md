@@ -56,8 +56,11 @@ trust custom filters, or use Skills as a substitute for executable installation.
 
 ## Removal
 
-From the selected project, use `rtk init --uninstall` for Claude or
-`rtk init --codex --uninstall` for Codex. Add `--global` only for user scope.
+For user scope, use `rtk init --global --uninstall` for Claude or
+`rtk init --global --codex --uninstall` for Codex. RTK 0.49.0 cannot uninstall a
+project setup: remove the RTK block from the project's `CLAUDE.md`, or from
+`AGENTS.md` for Codex, by hand. Do not add `--global` to get past that error,
+because it removes the user-level setup instead.
 Review `rtk init --help` first: uninstall support and artifacts depend on version.
 Removing this Skill or rerunning the installer without `--rtk` does not undo
 previously enabled RTK integration. Never restore an entire old settings backup

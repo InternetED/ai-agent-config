@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { PATCHES } from "./pstack.mjs";
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const sourceRoot = path.resolve(scriptDirectory, "..");
@@ -45,7 +46,7 @@ function commitRepository(repository) {
   run("git", ["-C", repository, "commit", "--quiet", "-m", "fixture"]);
 }
 
-function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = false, protectedCandidate = null, pstackCandidate = null } = {}) {
+function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = false, protectedCandidate = null, pstackCandidate = null, stalePatch = false } = {}) {
   const root = path.join(temporaryRoot, name);
   fs.mkdirSync(root, { recursive: true });
   for (const entry of ["Config", "Licenses", "Scripts", "Skills", "overlays"]) {
@@ -82,6 +83,7 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
     "skills/tdd/SKILL.md": "---\nname: tdd\ndescription: Fixture. Use for tests.\n---\n\n# TDD\n\n[bot](../make-bot-ui/SKILL.md) [guide](../../docs/guide/01-setup.md#top)\n",
     "skills/setup-pstack/SKILL.md": "---\nname: setup-pstack\ndescription: Fixture. Use for setup.\n---\n",
     "skills/make-bot-ui/SKILL.md": "---\nname: make-bot-ui\ndescription: Fixture.\n---\n",
+    ...Object.fromEntries(PATCHES.map(([file, upstream]) => [file, stalePatch ? "rewritten upstream\n" : upstream])),
     ...(pstackCandidate ? { [`skills/${pstackCandidate}/SKILL.md`]: `---\nname: ${pstackCandidate}\ndescription: fixture conflict\n---\n` } : {}),
   };
   for (const [file, contents] of Object.entries(pstackFiles)) {
@@ -153,12 +155,16 @@ try {
   assert.match(invalidOverlaysOnlyResult.stderr, /zz-invalid-overlay/);
   assert.equal(treeDigest(path.join(invalidOverlaysOnly.root, "Skills")), overlaysBefore, "failed overlays-only preflight must not modify Skills");
 
-  for (const name of ["security-review", "ce-commit", "grilling"]) {
+  for (const name of ["security-pass", "ce-commit", "grilling"]) {
     const pstackConflict = createFixture(`pstack-conflict-${name}`, { pstackCandidate: name });
     const pstackResult = invoke(pstackConflict, ["--apply"]);
     assert.equal(pstackResult.status, 1);
     assert.match(pstackResult.stderr, new RegExp(`pstack skill '${name}' conflicts`));
   }
+  const stalePatch = createFixture("stale-patch", { stalePatch: true });
+  const stalePatchResult = invoke(stalePatch, ["--apply"]);
+  assert.equal(stalePatchResult.status, 1);
+  assert.match(stalePatchResult.stderr, /no longer has the text that PATCHES/);
   const invalidInstall = createFixture("invalid-install");
   const invalidProject = path.join(invalidInstall.root, "project");
   fs.mkdirSync(invalidProject);
@@ -192,6 +198,7 @@ try {
   assert.match(fs.readFileSync(applied("poteto-mode", "agents", "openai.yaml"), "utf8"), /allow_implicit_invocation: false/);
   assert.equal(fs.existsSync(applied("tdd", "agents", "openai.yaml")), false, "only explicit Skills get the Codex policy");
   assert.equal(fs.existsSync(applied("make-bot-ui")), false);
+  for (const [file, , local] of PATCHES) assert.equal(fs.readFileSync(applied(...file.split("/").slice(1)), "utf8"), local, `${file} must be patched`);
   assert.equal(fs.existsSync(applied("unslop")), false, "a Skill that pstack dropped must be removed");
 
   const appliedLock = JSON.parse(fs.readFileSync(path.join(successfulApply.root, "upstreams.lock.json"), "utf8"));

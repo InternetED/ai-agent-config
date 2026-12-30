@@ -179,6 +179,10 @@ Rules:
 | Skill is rewritten for this package and must never be overwritten | Record it in `localSkills`, not an imported source selection (`ed-brainstorm`). |
 | One-off experiment you do not care about after the next apply | Edit `Skills/` only (will be wiped on apply) |
 
+Small fixes to imported pstack code go in `PATCHES` in `Scripts/pstack.mjs`. The import
+fails when upstream changes a patched passage: update the patch, or delete it if upstream
+fixed the problem.
+
 ### What to put in an overlay (prefer thin)
 
 | Local change | Overlay shape |
@@ -197,7 +201,7 @@ Grow the skill set from **real failure modes**, not from speculative completenes
 1. **Principle, not story.** Encode the reusable rule (when / when not, verification, human gate). Leave the incident narrative out of `SKILL.md`.
 2. **Prefer improve over invent.** Patch an existing skill or overlay before adding a new skill directory.
 3. **Choose the layer:**
-   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-review`).
+   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`).
    - Failure is about an **upstream-synced** skill that must keep the fix → edit `Skills/` **and** promote the durable files into `overlays/<skill>/` in the same change.
    - Failure is one-off / exploratory → edit `Skills/` only; accept wipe on next apply.
 4. **Validate:** `node Scripts/sync.mjs check`, `npm test` (includes quiet skill-health), and `npm run overlays` (idempotent).

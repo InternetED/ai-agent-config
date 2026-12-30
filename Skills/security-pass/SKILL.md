@@ -1,10 +1,10 @@
 ---
-name: security-review
+name: security-pass
 description: Security pass over a diff or feature (auth, input, secrets). Use before a security-sensitive PR or when asked for an OWASP-oriented review; Not for general code style review.
 disable-model-invocation: true
 ---
 
-# Security Review
+# Security Pass
 
 A focused security pass over a change or feature. Stay concise: findings over lectures.
 
@@ -40,7 +40,7 @@ Skip generic advice unrelated to this diff.
 
 ## Process
 
-1. Identify the change surface: `git diff` / PR files, plus auth and data-flow entry points.
+1. Identify the change surface. For local work, use `git diff --merge-base <base>` against the branch it will merge into, which covers committed, staged, and unstaged changes, plus `git ls-files --others --exclude-standard` for untracked files. For a PR, use `gh pr diff <pr>`. A bare `git diff` misses committed and staged work. Add the auth and data-flow entry points the change reaches.
 2. Walk the checklist against real code paths.
 3. Rank each finding by severity.
 4. Report only concrete issues (file + line or symbol). Omit filler.

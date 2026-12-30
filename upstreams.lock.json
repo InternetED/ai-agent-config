@@ -246,9 +246,9 @@
       ],
       "note": "Locally authored integration guidance based on rtk-ai/rtk documentation and native CLI behavior verified with RTK 0.49.0; not an imported RTK Skill."
     },
-    "security-review": {
+    "security-pass": {
       "repository": "https://github.com/InternetED/ai-agent-config.git",
-      "path": "Skills/security-review",
+      "path": "Skills/security-pass",
       "updatePolicy": "local"
     },
     "unity-dev": {

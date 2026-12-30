@@ -76,21 +76,21 @@ React and Next.js performance optimization guidelines from Vercel Engineering.
 (185K installs)
 
 To install it:
-npx skills add vercel-labs/agent-skills@react-best-practices
+npx skills add vercel-labs/agent-skills@vercel-react-best-practices
 
 Learn more: https://skills.sh/vercel-labs/agent-skills/react-best-practices
 ```
 
 ### Step 5: Offer to Install
 
-**Never install a skill without explicit user confirmation.** Give the user the command to review and run interactively, or run it only after they confirm the skill and scope:
+**Never install a skill without explicit user confirmation.** Give the user the command to review and run in their own terminal, or run it only after they confirm the skill, scope, and target agents in chat:
 
 ```bash
 npx skills add <owner/repo@skill>
 ```
 
 - Let the user choose project scope (default) or global scope (`-g`, only if explicitly requested).
-- Do not pass `-y` to skip confirmation prompts.
+- Do not pass `-y`. When an agent runs the command, the CLI detects that and skips its prompts anyway, so the confirmation in chat is the only one.
 
 ## When No Skills Are Found
 

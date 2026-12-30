@@ -10,6 +10,11 @@
 #   Without it the base is origin/HEAD, then origin/main, then origin/master.
 #   origin/HEAD is the remote's default branch, not necessarily the branch PRs
 #   merge into; pass -b when they differ.
+#
+# Buckets: hold-wip (tracked edits), hold-untracked (new files git does not
+# have), hold-open-pr, verify-recent-chat, safe, review. LAST_CHAT covers the
+# last 5 days of Claude Code, Codex, and Cursor sessions on this machine. When
+# no session folder exists, nothing is marked safe.
 set -u
 
 base=""
@@ -28,7 +33,7 @@ cd "$repo" || exit 1
 git rev-parse --git-dir >/dev/null 2>&1 || { echo "error: not a git repo: $repo" >&2; exit 1; }
 
 # Main worktree is the first entry; everything else is a candidate.
-main_wt=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
+main_wt=$(git worktree list --porcelain | sed -n 's/^worktree //p' | head -1)
 
 if [ -z "$base" ]; then
 	for cand in "$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" origin/main origin/master; do
@@ -55,29 +60,56 @@ else
 	stat_fmt=(-f '%m %N'); fmt_day() { date -r "$1" '+%Y-%m-%d'; }
 fi
 
-# PR state by branch, fetched once as [{number, state, head}] with a lowercase
-# state. Origin when its CLI can read this repo's PRs, otherwise gh. Empty when
-# neither can.
-prs=$(mktemp)
-if command -v origin >/dev/null 2>&1 \
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# PR state by branch, fetched once as "branch<TAB>#number/state" lines with a
+# lowercase state. Origin when its CLI can read this repo's PRs, otherwise gh.
+# gh filters with its own --jq, so jq itself is needed only for Origin.
+prs="$tmp/prs"; : > "$prs"
+if command -v origin >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 \
 	&& raw=$(origin pr list --author "@me" --state all --limit 1000 \
 		--json number,status,headRef 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {number, state: .status, head: .headRef}]' > "$prs" 2>/dev/null
-elif raw=$(gh pr list --author "@me" --state all --limit 1000 \
-	--json number,state,headRefName 2>/dev/null); then
-	printf '%s' "$raw" | jq '[.[] | {number, state: (.state | ascii_downcase), head: .headRefName}]' > "$prs" 2>/dev/null
+	printf '%s' "$raw" | jq -r '.[] | "\(.headRef)\t#\(.number)/\(.status | ascii_downcase)"' > "$prs"
+elif ! gh pr list --author "@me" --state all --limit 1000 --json number,state,headRefName \
+	--jq '.[] | "\(.headRefName)\t#\(.number)/\(.state | ascii_downcase)"' > "$prs" 2>/dev/null; then
+	echo "warn: could not read PRs; the PR column is empty and open PRs are not held" >&2
 fi
-[ -s "$prs" ] || echo "[]" > "$prs"
 
-# Transcripts dir: ~/.cursor/projects/<slugified-repo-path>/agent-transcripts.
-slug=$(printf '%s' "$main_wt" | sed 's#^/##; s#/#-#g')
-transcripts="$HOME/.cursor/projects/$slug/agent-transcripts"
+# Sessions of every client that could be working in a worktree. Only file names
+# and dates are used. Older sessions cannot change a bucket, so skip them.
+roots=()
+for dir in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects" "${CODEX_HOME:-$HOME/.codex}/sessions" "$HOME/.cursor/projects"; do
+	[ -d "$dir" ] && roots+=("$dir")
+done
+chats="$tmp/chats"; : > "$chats"
+if [ ${#roots[@]} -gt 0 ]; then
+	find "${roots[@]}" -type f \( -name '*.jsonl' -o -path '*/agent-transcripts/*' \) -mtime -5 -print0 > "$chats" 2>/dev/null
+else
+	echo "warn: no Claude Code, Codex, or Cursor session folder found; nothing is marked safe" >&2
+fi
+
+# Print the ways a transcript can spell a worktree path. A separator or quote
+# follows, so glint-482 does not match glint-482-r37. Windows paths also appear
+# as C:\\Users\\x (JSON) and /c/Users/x (Git Bash).
+path_patterns() {
+	printf '%s/\n%s"\n%s'"'"'\n' "$1" "$1" "$1"
+	case "$1" in [A-Za-z]:/*)
+		local rest="${1#?:}" json drive
+		json=$(printf '%s' "$rest" | sed 's#/#\\\\#g')
+		for drive in $(printf '%s' "${1%%:*}" | tr 'A-Z' 'a-z') $(printf '%s' "${1%%:*}" | tr 'a-z' 'A-Z'); do
+			printf '%s\\\n%s"\n' "$drive:$json" "$drive:$json"
+			printf '%s/\n%s"\n%s'"'"'\n' "$drive:$rest" "$drive:$rest" "$drive:$rest"
+			printf '%s/\n%s"\n%s'"'"'\n' "/$drive$rest" "/$drive$rest" "/$drive$rest"
+		done ;;
+	esac
+}
 now=$(date +%s)
 
 echo "# base: $base"
 printf "SIZE\tAGE\tMERGED\tDIRTY\tREMOTE\tPR\tLAST_CHAT\tBUCKET\tWORKTREE\n"
 
-git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt; do
+git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 	[ "$wt" = "$main_wt" ] && continue
 
 	size=$(du -sh "$wt" 2>/dev/null | awk '{print $1}')
@@ -89,12 +121,12 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 	# real signal; merge-base only catches fast-forward/rebase merges.
 	git merge-base --is-ancestor "$head" "$base" 2>/dev/null && merged=YES || merged=no
 
-	# Distinguish real WIP (tracked edits) from disposable untracked scratch.
-	porcelain=$(git -C "$wt" status --porcelain 2>/dev/null)
-	if [ -z "$porcelain" ]; then dirty=clean
+	# Untracked files can be new source that exists nowhere else, so both hold.
+	if ! porcelain=$(git -C "$wt" status --porcelain --untracked-files=all 2>/dev/null); then dirty=unknown
+	elif [ -z "$porcelain" ]; then dirty=clean
 	elif printf '%s\n' "$porcelain" | grep -qv '^??'; then
 		dirty="wip:$(printf '%s\n' "$porcelain" | grep -cv '^??')"
-	else dirty="scratch:$(printf '%s\n' "$porcelain" | grep -c '^??')"; fi
+	else dirty="untracked:$(printf '%s\n' "$porcelain" | grep -c '^??')"; fi
 
 	branch=$(git -C "$wt" symbolic-ref --quiet --short HEAD 2>/dev/null || echo "")
 	if [ -z "$branch" ]; then remote=detached
@@ -104,31 +136,31 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 			|| remote="ahead$(git -C "$wt" rev-list --count "origin/$branch..HEAD" 2>/dev/null)"
 	else remote=no-remote; fi
 
-	pr=$([ -n "$branch" ] && jq -r --arg b "$branch" \
-		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
+	pr=$([ -n "$branch" ] && awk -F '\t' -v b="$branch" '$1 == b {print $2; exit}' "$prs")
 	[ -z "$pr" ] && pr="-"
 
-	# Most recent chat whose transcript operated in this worktree. Match path
-	# followed by "/" or a quote so glint-482 does not match glint-482-r37.
-	last="-"; last_ts=0
-	if [ -d "$transcripts" ]; then
-		f=$(rg -l -e "${wt}/" -e "${wt}\"" "$transcripts" 2>/dev/null \
-			| xargs stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
+	# Most recent chat whose transcript names a path in this worktree.
+	last="-"; last_ts=0; scan=ok
+	if [ -s "$chats" ]; then
+		path_patterns "$wt" > "$tmp/patterns"
+		# No -i: the grep in Git for Windows aborts on -i with several patterns.
+		# xargs exits 124 or higher when grep crashed, so the scan proves nothing.
+		LC_ALL=C xargs -0 grep -lF -f "$tmp/patterns" < "$chats" > "$tmp/hits" 2>/dev/null
+		[ $? -ge 124 ] && scan=failed
+		f=$([ -s "$tmp/hits" ] && tr '\n' '\0' < "$tmp/hits" | xargs -0 stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
 			last=$(fmt_day "$last_ts" 2>/dev/null); fi
 	fi
 	recent=$([ "$last_ts" -gt 0 ] 2>/dev/null && [ $(( (now - last_ts) / 86400 )) -le 4 ] && echo yes || echo no)
 
-	case "$dirty" in wip:*) bucket=hold-wip ;; *)
+	case "$dirty" in wip:*) bucket=hold-wip ;; untracked:*) bucket=hold-untracked ;; unknown) bucket=review ;; *)
 		case "$pr" in */open|*/draft) bucket=hold-open-pr ;; *)
 			if [ "$recent" = yes ]; then bucket=verify-recent-chat
-			elif [ "$merged" = YES ] || [ "$pr" != "-" ]; then bucket=safe
-			else bucket=review; fi ;;
+			elif [ ${#roots[@]} -eq 0 ] || [ "$scan" = failed ]; then bucket=review
+			else case "$merged $pr" in YES*|*/merged) bucket=safe ;; *) bucket=review ;; esac; fi ;;
 		esac ;;
 	esac
 
 	printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
 		"$size" "$age" "$merged" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"
 done | sort -t$'\t' -k1,1 -rh
-
-rm -f "$prs"

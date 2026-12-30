@@ -15,7 +15,7 @@ Run the axes as parallel sub-agents so their contexts and rankings remain indepe
 ## Use when / Not for
 
 - **Use when:** reviewing a branch, PR, WIP diff, or changes since a commit, branch, or tag.
-- **Not for:** unsettled pre-implementation design—use `ed-brainstorm`; breaking a change with run-proven defects—use `interrogate`; a security-only pass—use `security-review`; only a commit message—use `ce-commit`.
+- **Not for:** unsettled pre-implementation design—use `ed-brainstorm`; breaking a change with run-proven defects—use `interrogate`; a security-only pass—use `security-pass`; only a commit message—use `ce-commit`.
 
 The Standards axis uses the smell baseline in [smells.md](smells.md). Give the Standards sub-agent the file's absolute path and tell it to read the whole file first. Paste the baseline into the prompt only when the sub-agent cannot read files.
 

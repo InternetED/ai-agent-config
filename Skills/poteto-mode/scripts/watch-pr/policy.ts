@@ -74,11 +74,19 @@ export async function readSnapshot(args: {
       (check): check is T.FailedCheck => check.kind === "failed"
     )
   );
-  const pending = nonEmpty(
-    checks.checks.filter(
-      (check): check is T.PendingCheck => check.kind === "pending"
-    )
+  const pendingChecks = checks.checks.filter(
+    (check): check is T.PendingCheck => check.kind === "pending"
   );
+  if (facts.mergeable === "UNKNOWN")
+    pendingChecks.push({
+      kind: "pending",
+      name: "GitHub mergeability",
+      reportedState: "PENDING",
+      description: "GitHub has not computed mergeability yet",
+      link: "",
+      workflow: "",
+    });
+  const pending = nonEmpty(pendingChecks);
   let ci: T.CiState;
   if (failed === null && pending !== null && args.pendingHistory === "omit")
     ci = {

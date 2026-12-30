@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-30
+
+- Worktree cleanup no longer treats new, untracked files as disposable. The audit holds them, reads Claude Code and Codex sessions as well as Cursor's, handles paths with spaces, works without `jq`, and no longer counts a PR closed without merging as safe.
+- `ce-commit` keeps hunks that the user left unstaged out of the commit, and handles merges and already staged renames and deletions.
+- `watch-pr` waits while GitHub is still computing mergeability instead of reporting READY.
+- Rename `security-review` to `security-pass`, because Claude Code has a built-in `/security-review`. It now covers committed, staged, and untracked changes.
+- Harness notes: say how draft PRs are watched and merged, where Claude Code on Windows and Codex keep transcripts, how many options a question can have, and which links `poteto-help` gives. Comment Sicko can now edit.
+- Correct the RTK removal steps, the `find-skills` confirmation rule, and the `unity-dev` importer's pivot for an Aseprite slice that does not cover the whole frame.
+
 ## [0.14.1] - 2026-12-30
 
 - Tighten the pstack harness notes: small work is done directly instead of delegated, ticket updates and paid jobs need a request like pushes and PRs do, PRs open as drafts, and every agent kickoff states these limits. `poteto-help` now gives this package's update command and names the bundled Skills outside pstack.
