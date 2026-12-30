@@ -12,7 +12,8 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const sourceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-config-recovery-"));
+// The hook compares paths with the ones the installer resolved, and the macOS temporary folder is a link.
+const temporaryRoot = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "ai-agent-config-recovery-")));
 const hookPath = path.join(temporaryRoot, "hook.cjs");
 fs.writeFileSync(hookPath, `
 const fs = require("node:fs");
