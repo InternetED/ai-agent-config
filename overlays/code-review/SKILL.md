@@ -15,16 +15,14 @@ Run the axes as parallel sub-agents so their contexts and rankings remain indepe
 ## Use when / Not for
 
 - **Use when:** reviewing a branch, PR, WIP diff, or changes since a commit, branch, or tag.
-- **Not for:** unsettled pre-implementation design—use `grill-with-docs` or `ed-brainstorm`; a security-only pass—use `security-review`; only a commit message—use `ce-commit`.
-
-If `docs/agents/issue-tracker.md` is missing, tell the user to run `/setup-matt-pocock-skills`.
+- **Not for:** unsettled pre-implementation design—use `ed-brainstorm`; breaking a change with run-proven defects—use `interrogate`; a security-only pass—use `security-review`; only a commit message—use `ce-commit`.
 
 Read [smells.md](smells.md) only when preparing the Standards sub-agent prompt. **Paste its smell baseline in full into that prompt; do not replace this required step with a reference link.**
 
 ## Process
 
 1. **Pin the fixed point.** Use exactly what the user supplied; ask if absent. Resolve it with `git rev-parse`, capture `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`), list commits with `git log <fixed-point>..HEAD --oneline`, and stop on an invalid ref or when both the diff and the untracked list are empty.
-2. **Find the spec.** Check commit-message issue references through `docs/agents/issue-tracker.md`, a user-supplied path, then matching files under `docs/`, `specs/`, or `.scratch/`. If none exists, ask; if the user confirms there is none, skip the Spec agent and report that.
+2. **Find the spec.** Check issues that the commit messages reference, a user-supplied path, then matching files under `docs/`, `specs/`, or `.scratch/`. If none exists, ask; if the user confirms there is none, skip the Spec agent and report that.
 3. **Find standards.** Collect repository standards such as `CODING_STANDARDS.md` and `CONTRIBUTING.md`. Repository rules override smell heuristics; skip anything tooling enforces.
 4. **Review both axes.** Unless the tiny-diff exception applies, spawn both sub-agents in parallel:
    - The **Standards prompt** includes both diff commands, commit list, standards-source paths, and the complete baseline copied from [smells.md](smells.md). Ask for file/hunk findings, cited rules, named smells with quoted hunks, and a distinction between hard repository-rule violations and heuristic smells.

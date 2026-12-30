@@ -1,16 +1,17 @@
 ---
 name: ed-brainstorm
-description: Clarify an ambiguous software idea into agreed product and technical decisions before specification. Use only when the user explicitly invokes this skill or directly asks to brainstorm an idea.
+description: Clarify an ambiguous software idea into agreed product and technical decisions before implementation. Use only when the user explicitly invokes this skill or directly asks to brainstorm an idea.
+disable-model-invocation: true
 ---
 
 # Ed Brainstorm
 
-Turn a vague or consequential idea into a decision-complete brief that can be handed to `to-spec`. Do not implement, create tickets, or commit changes.
+Turn a vague or consequential idea into a decision-complete brief that can be handed to `poteto-mode`. Do not implement, create tickets, or commit changes.
 
 ## Use when / Not for
 
 - **Use when:** the user explicitly invokes this skill or asks to brainstorm an ambiguous product/technical idea into agreed decisions.
-- **Not for:** implementing code, publishing a spec (`to-spec`), writing tickets (`to-tickets`), or pressure-testing domain rules already in a docs trail (`grill-with-docs`).
+- **Not for:** implementing code (`poteto-mode`), or stress-testing a plan that already exists (`grilling`).
 
 ## Method
 
@@ -39,7 +40,5 @@ Present a concise synthesis with these headings:
 
 ## Handoff
 
-- If the brief is settled, recommend `to-spec`.
-- If terminology, domain rules, or constraints still need pressure-testing, recommend `grill-with-docs`, then return to `to-spec`.
-- If a spec already exists and is accepted, recommend `to-tickets`.
-- Never invent a `ce-plan` (or similar) handoff; this collection uses Matt Pocock's `to-spec` / `to-tickets` workflow.
+- If the brief is settled, recommend `poteto-mode` with the brief as its goal. Work that spans several PRs uses its Multi-phase plan playbook.
+- If assumptions or constraints still need pressure-testing, recommend `grilling` first.

@@ -45,7 +45,7 @@ function commitRepository(repository) {
   run("git", ["-C", repository, "commit", "--quiet", "-m", "fixture"]);
 }
 
-function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = false, protectedCandidate = null } = {}) {
+function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = false, protectedCandidate = null, pstackCandidate = null } = {}) {
   const root = path.join(temporaryRoot, name);
   fs.mkdirSync(root, { recursive: true });
   for (const entry of ["Config", "Licenses", "Scripts", "Skills", "overlays"]) {
@@ -65,13 +65,35 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
   for (const skillName of lock.sources["mattpocock-skills"].skills) {
     fs.cpSync(path.join(root, "Skills", skillName), path.join(mattRepository, "skills", skillName), { recursive: true });
   }
-  fs.appendFileSync(path.join(mattRepository, "skills", "ask-matt", "SKILL.md"), "\nFixture upstream change.\n", "utf8");
+  fs.appendFileSync(path.join(mattRepository, "skills", "code-review", "SKILL.md"), "\nFixture upstream change.\n", "utf8");
   if (protectedCandidate) {
     const skillDirectory = path.join(mattRepository, "skills", protectedCandidate);
     fs.mkdirSync(skillDirectory, { recursive: true });
     fs.writeFileSync(path.join(skillDirectory, "SKILL.md"), `---\nname: ${protectedCandidate}\ndescription: fixture conflict\n---\n`, "utf8");
   }
   fs.cpSync(path.join(root, "Skills", "ce-commit"), path.join(compoundRepository, "skills", "ce-commit"), { recursive: true });
+  // A small tree in the shape of cursor/plugins harness/pstack/claude-code.
+  const pluginsRepository = path.join(root, "fixtures", "plugins");
+  const adapter = "In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.";
+  const pstackFiles = {
+    "LICENSE": "fixture pstack license\n",
+    "README.md": "[mode](./skills/poteto-mode/SKILL.md)\n",
+    "agents/poteto-agent.md": "Delegate.\n",
+    "docs/guide/01-setup.md": "![art](./images/art.jpg) [mode](../../skills/poteto-mode/SKILL.md)\n",
+    "docs/guide/images/art.jpg": "art",
+    "docs/harness/claude-code.md": "Adapter.\n",
+    "skills/poteto-mode/SKILL.md": `---\nname: poteto-mode\ndescription: Mode.\ndisable-model-invocation: true\n---\n\n# Mode\n\n${adapter}\n`,
+    "skills/tdd/SKILL.md": "---\nname: tdd\ndescription: Fixture. Use for tests.\n---\n\n# TDD\n\n[bot](../make-bot-ui/SKILL.md) [guide](../../docs/guide/01-setup.md#top)\n",
+    "skills/setup-pstack/SKILL.md": "---\nname: setup-pstack\ndescription: Fixture. Use for setup.\n---\n",
+    "skills/make-bot-ui/SKILL.md": "---\nname: make-bot-ui\ndescription: Fixture.\n---\n",
+    ...(pstackCandidate ? { [`skills/${pstackCandidate}/SKILL.md`]: `---\nname: ${pstackCandidate}\ndescription: fixture conflict\n---\n` } : {}),
+  };
+  for (const [file, contents] of Object.entries(pstackFiles)) {
+    const target = path.join(pluginsRepository, "harness", "pstack", "claude-code", file);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, contents, "utf8");
+  }
+  commitRepository(pluginsRepository);
   commitRepository(mattRepository);
   commitRepository(compoundRepository);
 
@@ -81,11 +103,11 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
     fs.writeFileSync(path.join(overlayDirectory, "SKILL.md"), "invalid overlay\n", "utf8");
   }
   if (invalidSkillOverlay) {
-    fs.writeFileSync(path.join(root, "overlays", "ask-matt", "SKILL.md"), "not a skill\n", "utf8");
+    fs.writeFileSync(path.join(root, "overlays", "code-review", "SKILL.md"), "not a skill\n", "utf8");
   }
 
   const gitConfig = path.join(root, "gitconfig");
-  fs.writeFileSync(gitConfig, `[url \"${pathToFileURL(mattRepository).href}\"]\n\tinsteadOf = https://github.com/mattpocock/skills.git\n[url \"${pathToFileURL(compoundRepository).href}\"]\n\tinsteadOf = https://github.com/everyinc/compound-engineering-plugin.git\n`, "utf8");
+  fs.writeFileSync(gitConfig, `[url \"${pathToFileURL(mattRepository).href}\"]\n\tinsteadOf = https://github.com/mattpocock/skills.git\n[url \"${pathToFileURL(compoundRepository).href}\"]\n\tinsteadOf = https://github.com/everyinc/compound-engineering-plugin.git\n[url \"${pathToFileURL(pluginsRepository).href}\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n`, "utf8");
   return {
     root,
     environment: { ...isolatedGitEnvironment, GIT_CONFIG_GLOBAL: gitConfig },
@@ -136,15 +158,12 @@ try {
   assert.match(invalidOverlaysOnlyResult.stderr, /zz-invalid-overlay/);
   assert.equal(treeDigest(path.join(invalidOverlaysOnly.root, "Skills")), overlaysBefore, "failed overlays-only preflight must not modify Skills");
 
-  const protectedConflict = createFixture("protected-conflict", { protectedCandidate: "security-review" });
-  const protectedResult = invoke(protectedConflict, ["--apply"]);
-  assert.notEqual(protectedResult.status, 0);
-  assert.match(protectedResult.stderr, /security-review.*locally maintained skill/);
-
-  const externalConflict = createFixture("external-conflict", { protectedCandidate: "show-me" });
-  const externalResult = invoke(externalConflict, ["--apply"]);
-  assert.equal(externalResult.status, 1);
-  assert.match(externalResult.stderr, /show-me.*locally maintained skill/);
+  for (const name of ["security-review", "grilling"]) {
+    const pstackConflict = createFixture(`pstack-conflict-${name}`, { pstackCandidate: name });
+    const pstackResult = invoke(pstackConflict, ["--apply"]);
+    assert.equal(pstackResult.status, 1);
+    assert.match(pstackResult.stderr, new RegExp(`pstack skill '${name}' conflicts`));
+  }
   const invalidInstall = createFixture("invalid-install");
   const invalidProject = path.join(invalidInstall.root, "project");
   fs.mkdirSync(invalidProject);
@@ -154,23 +173,39 @@ try {
   assert.equal(invalidInstallResult.status, 1);
   assert.equal(fs.readFileSync(path.join(invalidInstall.root, "upstreams.lock.json"), "utf8"), beforeInvalidInstall, "invalid install target must reject before authority promotion");
 
-  const excludedName = JSON.parse(fs.readFileSync(path.join(sourceRoot, "upstreams.lock.json"), "utf8")).sources["mattpocock-skills"].excludedSkills[0];
-  const successfulApply = createFixture("successful-apply", { protectedCandidate: excludedName });
+  const unselectedName = "brand-new-skill";
+  const successfulApply = createFixture("successful-apply", { protectedCandidate: unselectedName });
   const projectRoot = path.join(successfulApply.root, "project");
   const homeRoot = path.join(successfulApply.root, "home");
+  // A Windows user often has autocrlf on; imported files must still keep LF.
+  Object.assign(successfulApply.environment, { GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.autocrlf", GIT_CONFIG_VALUE_0: "true" });
   const successfulResult = invoke(successfulApply, ["--apply", "--install", "--scope", "project", "--project", projectRoot, "--home", homeRoot]);
   assert.equal(successfulResult.status, 0, `${successfulResult.stdout}\n${successfulResult.stderr}`);
   assert.equal(fs.readFileSync(path.join(successfulApply.root, "Licenses", "mattpocock-skills-LICENSE"), "utf8"), "fixture matt license\n");
   assert.equal(JSON.parse(fs.readFileSync(path.join(projectRoot, ".ai-agent-config", "state.json"), "utf8")).scope, "project");
-  assert.equal(fs.existsSync(path.join(projectRoot, ".agents", "skills", "ask-matt", "SKILL.md")), true);
+  assert.equal(fs.existsSync(path.join(projectRoot, ".agents", "skills", "code-review", "SKILL.md")), true);
+
+  const applied = (...parts) => path.join(successfulApply.root, "Skills", ...parts);
+  assert.equal(fs.readFileSync(path.join(successfulApply.root, "Licenses", "pstack-LICENSE"), "utf8"), "fixture pstack license\n");
+  assert.match(fs.readFileSync(applied("poteto-mode", "SKILL.md"), "utf8"), /\[the harness notes\]\(HARNESS\.md\)/);
+  assert.doesNotMatch(fs.readFileSync(applied("tdd", "SKILL.md"), "utf8"), /\r/, "imports must keep LF line endings");
+  assert.equal(fs.existsSync(applied("poteto-mode", "HARNESS.md")), true, "the overlay must supply the harness notes");
+  assert.equal(fs.existsSync(applied("poteto-mode", "subagents", "poteto-agent.md")), true);
+  assert.equal(fs.existsSync(applied("poteto-mode", "docs", "guide", "images")), false);
+  assert.match(fs.readFileSync(applied("poteto-mode", "docs", "guide", "01-setup.md"), "utf8"), /blob\/main\/harness\/pstack\/claude-code\/docs\/guide\/images\/art\.jpg\) \[mode\]\(\.\.\/\.\.\/SKILL\.md\)/);
+  assert.match(fs.readFileSync(applied("tdd", "SKILL.md"), "utf8"), /blob\/main\/harness\/pstack\/claude-code\/skills\/make-bot-ui\/SKILL\.md\) \[guide\]\(\.\.\/poteto-mode\/docs\/guide\/01-setup\.md#top\)/);
+  assert.match(fs.readFileSync(applied("poteto-mode", "agents", "openai.yaml"), "utf8"), /allow_implicit_invocation: false/);
+  assert.equal(fs.existsSync(applied("tdd", "agents", "openai.yaml")), false, "only explicit Skills get the Codex policy");
+  assert.equal(fs.existsSync(applied("make-bot-ui")), false);
+  assert.equal(fs.existsSync(applied("unslop")), false, "a Skill that pstack dropped must be removed");
 
   const appliedLock = JSON.parse(fs.readFileSync(path.join(successfulApply.root, "upstreams.lock.json"), "utf8"));
   const originalLock = JSON.parse(fs.readFileSync(path.join(sourceRoot, "upstreams.lock.json"), "utf8"));
-  assert.equal(appliedLock.sources["mattpocock-skills"].skillPaths["ask-matt"], "skills/ask-matt", "source paths must follow upstream directory moves");
-  assert.equal(fs.existsSync(path.join(successfulApply.root, "Skills", excludedName)), false, "excluded upstream skills must not be imported");
-  assert.equal(appliedLock.sources["mattpocock-skills"].skills.includes(excludedName), false);
-  assert.equal(Object.hasOwn(appliedLock.sources["mattpocock-skills"].skillPaths, excludedName), false);
-  assert.deepEqual(appliedLock.sources["mattpocock-skills"].excludedSkills, originalLock.sources["mattpocock-skills"].excludedSkills, "refresh must preserve the exclusion list");
+  assert.equal(appliedLock.sources["mattpocock-skills"].skillPaths["code-review"], "skills/code-review", "source paths must follow upstream directory moves");
+  assert.equal(fs.existsSync(path.join(successfulApply.root, "Skills", unselectedName)), false, "unselected upstream skills must not be imported");
+  assert.equal(appliedLock.sources["mattpocock-skills"].skills.includes(unselectedName), false);
+  assert.equal(Object.hasOwn(appliedLock.sources["mattpocock-skills"].skillPaths, unselectedName), false);
+  assert.deepEqual(appliedLock.sources.pstack.skills, ["poteto-mode", "setup-pstack", "tdd"]);
   assert.deepEqual(appliedLock.localSkills, originalLock.localSkills, "refresh must preserve local origins");
   for (const [id, source] of Object.entries(originalLock.sources)) {
     if (source.updatePolicy === "manual") assert.deepEqual(appliedLock.sources[id], source, `refresh must preserve standalone source ${id}`);

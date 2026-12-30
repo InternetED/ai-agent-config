@@ -19,7 +19,7 @@ Feedback sells an action through several small, brief, exaggerated responses fir
 
 ## Mechanic prototype
 
-Use with `prototype` when the design question is "is this verb fun?"; this section replaces its HTML and web-route formats. The output is a **verdict** — keep, kill, or retune — not code.
+Use with the Prototype playbook in `poteto-mode` when the design question is "is this verb fun?"; this section replaces its HTML and web-route formats. The output is a **verdict** — keep, kill, or retune — not code.
 
 - **Brief first**, confirmed with the user: one question, the core verb, a keep-if signal, a kill-if signal, a timebox. Two questions means two prototypes.
 - **Contain it** in `Assets/_Prototypes/<idea>/` with its own `.asmdef` that the game assemblies do not reference, or on a throwaway branch.

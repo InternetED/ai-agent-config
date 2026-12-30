@@ -21,7 +21,7 @@ scope on a user's behalf.
 
 | Layer | What lives here | Survives `upstreams --apply`? |
 | --- | --- | --- |
-| **Upstream** | Imported Skills recorded in `sources` of `upstreams.lock.json`; `automatic` selects the two supported upstream adapters, `manual` marks standalone imports. | Automatic sources are refreshed and overlays re-apply; manual sources are unchanged. |
+| **Upstream** | Imported Skills recorded in `sources` of `upstreams.lock.json`; `automatic` selects the three supported upstream adapters, `manual` marks standalone imports. | Automatic sources are refreshed and overlays re-apply; manual sources are unchanged. |
 | **Local durable** | Original/rewritten Skills recorded in `localSkills`, including `rtk`. | Yes — edit `Skills/` directly; no overlay needed. |
 | **Overlay** | Durable local deltas on upstream-synced skills under `overlays/<skill>/`. | Yes — re-applied after every `--apply` and via `npm run overlays`. |
 
@@ -48,10 +48,10 @@ and missing or unsafe upstream paths. Upstream apply validates this in staging.
 For imported Skills, record `repository`, full 40-character `commit`, `skills`,
 per-Skill directory `skillPaths`, license/location, and `updatePolicy`:
 
-- `automatic`: currently only Matt Pocock and compound-engineering imports.
+- `automatic`: currently only pstack, Matt Pocock, and compound-engineering imports.
   `npm run upstreams -- --apply` refreshes their commit, selection, and exact
   upstream paths from the fetched tree. Overlays re-apply afterward.
-- `manual`: Vercel, Anthropic, and HumanLayer standalone imports. They are
+- `manual`: Vercel and Anthropic standalone imports. They are
   recorded but not fetched by `npm run upstreams`. Compare the pinned directory
   against the desired upstream revision; review local adaptations and license
   changes, update the selected files/pin/path together, and re-apply overlays.
@@ -86,7 +86,7 @@ npm run upstreams -- --apply --install --scope project --project /path/to/projec
 
 `--home PATH` overrides the user profile for isolated testing. Missing or invalid
 install scope is rejected before fetching or updating. You may test a specific
-branch or tag with `--matt-ref <ref>` or `--compound-ref <ref>`.
+branch or tag with `--matt-ref <ref>`, `--compound-ref <ref>`, or `--pstack-ref <ref>`.
 
 Both apply and overlays-only build a staged Skills tree and validate its overlays
 and Skill metadata before replacing repository inputs. Combined apply/install
@@ -96,9 +96,28 @@ rolls back synchronous rename failures. If a rollback step also fails, the
 `.sync-upstreams-stage-*` directory is kept and the error lists the backups to
 move back. This is not a crash-safe transaction across repository and client files.
 
-The updater owns only the Skill selections for its two automatic source adapters.
+The updater owns only the Skill selections for its three automatic source adapters.
 It rejects upstream collisions with every local Skill and other registered source
 selection. Review the resulting Git diff before release.
+
+### pstack adapter
+
+pstack is the main engineering workflow of this pack. `Scripts/pstack.mjs` imports
+the generated tree `harness/pstack/claude-code` of `cursor/plugins`, and changes only
+what a plain-Skill installation needs:
+
+- `docs/`, `README.md`, and `agents/` move into `Skills/poteto-mode/` (`agents/`
+  becomes `subagents/`), because the installer copies Skill directories only.
+- Links follow the move. Links to files that are not bundled (guide images,
+  excluded Skills) point at GitHub.
+- The adapter line points at `poteto-mode/HARNESS.md`, which lives in
+  `overlays/poteto-mode/` and covers Claude Code, Codex, and this pack's own rules.
+- Skills with `disable-model-invocation: true` get `agents/openai.yaml` with
+  `allow_implicit_invocation: false`, which is what Codex reads.
+- `statechart/scripts/test/` is left out (3.7 MB of upstream test fixtures).
+
+The import stops if the upstream adapter line changes; update
+`ADAPTER_LINE` then.
 
 ### Frontmatter portability policy
 
@@ -112,7 +131,7 @@ During upstream import, `Scripts/sync-upstreams.mjs` applies this policy:
 Do not put `disable-model-invocation` only in `Skills/<skill>/SKILL.md` for an
 upstream-synced skill and expect it to survive a future strip experiment —
 record it under `overlays/<skill>/frontmatter.yaml` as well when the key is a
-local durability requirement. Live examples: `wait-what`, `loop-me`.
+local durability requirement. Live examples: `setup-pstack`, `find-skills`.
 
 ## Local overlays
 
@@ -176,7 +195,7 @@ Grow the skill set from **real failure modes**, not from speculative completenes
 1. **Principle, not story.** Encode the reusable rule (when / when not, verification, human gate). Leave the incident narrative out of `SKILL.md`.
 2. **Prefer improve over invent.** Patch an existing skill or overlay before adding a new skill directory.
 3. **Choose the layer:**
-   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ed-brainstorm`, `manage-ai-agent-config`, `security-review`, `verification-before-completion`).
+   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ed-brainstorm`, `manage-ai-agent-config`, `security-review`).
    - Failure is about an **upstream-synced** skill that must keep the fix → edit `Skills/` **and** promote the durable files into `overlays/<skill>/` in the same change.
    - Failure is one-off / exploratory → edit `Skills/` only; accept wipe on next apply.
 4. **Validate:** `node Scripts/sync.mjs check`, `npm test` (includes quiet skill-health), and `npm run overlays` (idempotent).
@@ -195,7 +214,7 @@ change overlays) — not on a noisy cron.
 4. **Short authority checklist** (skim the Git diff + touched skills):
    - Use when / Not for still present where we rely on them
    - Verification / human-gate lines not wiped for high-traffic skills
-   - `disable-model-invocation` still present on `wait-what` and `loop-me`
+   - `disable-model-invocation` still present on `setup-pstack` and `find-skills`
    - Progressive-disclosure sibling files still linked from `SKILL.md` if those
      skills were intentionally localized (promote missing durable edits into
      `overlays/` rather than re-hand-editing `Skills/` alone)
@@ -232,13 +251,16 @@ or updating a skill-authority Draft. Do not schedule it as a noisy chat job.
 
 ### Prune criteria
 
-Goal: keep the library **stable or thinner**, not endlessly larger.
+Goal: keep the library **stable or thinner**, not endlessly larger. Every description that a
+model can see costs context in every session. Make a Skill explicit-only
+(`disable-model-invocation: true` plus the Codex policy in `agents/openai.yaml`) unless it
+must start on its own, and delete it when nobody uses it.
 
 | Action | When | Evidence needed | Notes |
 | --- | --- | --- | --- |
 | **Narrow Not-for / Use when** | Skill is useful but misfires or overlaps peers | Repeated wrong trigger, or audit note naming the overlap | Prefer overlay (upstream-synced) or direct `Skills/` edit (local durable). |
 | **Stop promoting** | Local overlay divergence was experimental or upstream caught up | Overlay no longer differs meaningfully, or maintainers agree local delta is obsolete | Delete `overlays/<skill>/…` (or thin it); do **not** delete the upstream skill. |
-| **Exclude an upstream skill** | We no longer want that upstream skill in this pack | Explicit Ed / maintainer decision + lock preview | Add its name to `excludedSkills` of the `mattpocock-skills` source in `upstreams.lock.json`, and in the same change remove it from that source's `skills` and `skillPaths`, `Skills/`, and `overlays/`. Removing only the files is not enough: the next `--apply` re-imports them. |
+| **Exclude an upstream skill** | We no longer want that upstream skill in this pack | Explicit Ed / maintainer decision + lock preview | Matt Pocock: remove the name from `skills` and `skillPaths` in `upstreams.lock.json`, and from `Skills/` and `overlays/`. pstack: also add it to `excludedSkills`, or the next `--apply` re-imports it. |
 | **Delete local-only skill** | Local skill is unused, superseded, or harmful | Ed decision (as with `ed-workflow`) + no live routes | Never delete an upstream-synced skill lightly just to “clean up” — the next apply can resurrect it from the lock. |
 
 Never mass-delete. Prefer improve → overlay Not-for → stop promoting → upstream exclusion → delete local-only.

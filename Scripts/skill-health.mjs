@@ -66,9 +66,12 @@ function parseOverlayFrontmatterName(contents) {
 }
 
 function hasUseWhen(contents) {
-  // Trigger may live in description frontmatter and/or body.
-  return /use\s+when/i.test(contents);
+  // Trigger may live in description frontmatter and/or body. A Skill that only
+  // runs when the user names it needs no trigger.
+  const frontmatter = contents.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
+  return /use\s+(when|for)/i.test(contents) || /^disable-model-invocation:\s*true\s*$/m.test(frontmatter);
 }
+
 function collectSourceProblems(packageRoot, skillNames) {
   const problems = [];
   let lock;
@@ -101,7 +104,8 @@ function collectSourceProblems(packageRoot, skillNames) {
       problems.push(`excludedSkills must be an array of names: ${id}`);
     } else {
       for (const name of source.excludedSkills ?? []) {
-        if (skillNames.has(name)) problems.push(`excluded skill present: ${id}/${name}`);
+        // Another source may own a Skill of the same name.
+        if (source.skills.includes(name)) problems.push(`excluded skill present: ${id}/${name}`);
       }
     }
     for (const name of source.skills) {

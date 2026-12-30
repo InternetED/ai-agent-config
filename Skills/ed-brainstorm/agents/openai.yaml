@@ -1,5 +1,5 @@
 interface:
   display_name: "Ed Brainstorm"
-  short_description: "Clarify an idea before writing a spec"
+  short_description: "Clarify an idea before building it"
 policy:
   allow_implicit_invocation: false

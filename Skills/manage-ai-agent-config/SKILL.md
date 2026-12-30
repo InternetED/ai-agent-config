@@ -1,6 +1,7 @@
 ---
 name: manage-ai-agent-config
 description: Maintain Skills/ and MCP server definitions in this authority repo. Use when editing Skills/ or Config/mcp.servers.json; Not for installed ~/.claude or ~/.codex copies.
+disable-model-invocation: true
 ---
 
 # Manage AI Agent Config
@@ -14,7 +15,7 @@ them as the source of a change.
 ## Use when / Not for
 
 - **Use when:** adding, updating, removing, or validating shared skills or MCP definitions in this repo.
-- **Not for:** hand-editing installed client copies under `~/.claude` or `~/.codex`, inventing scopes beyond `user`/`project`, or recreating deleted skills such as `ed-workflow`.
+- **Not for:** hand-editing installed client copies under `~/.claude` or `~/.codex`, or inventing scopes beyond `user`/`project`.
 
 When installing, preserve the user's choice of scope. Use `--scope user` for
 user-level configuration or `--scope project` for repository-local
@@ -35,7 +36,7 @@ Durable edits to automatically synced Skills belong under `overlays/`; for manua
 imports, reconcile local adaptations before replacing files. Original/local
 Skills stay in `Skills/` without overlays. Read Maintaining for update policies.
 
-**Human gate:** open a **Draft** PR for skill/MCP authority changes; do not merge yourself. Do not push destructive git operations without an explicit user request.
+**Human gate:** open a PR for skill/MCP authority changes only when the user asks, as a **Draft**; do not merge it yourself. Do not push destructive git operations without an explicit user request.
 
 ## Verification
 

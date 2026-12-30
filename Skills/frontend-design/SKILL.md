@@ -1,6 +1,6 @@
 ---
 name: frontend-design
-description: Use when building or restyling web UI and needing deliberate visual direction, typography, layout, or interaction design. Not for state-logic exploration alone (use prototype) or browser automation (use agent-browser).
+description: Use when building or restyling web UI and needing deliberate visual direction, typography, layout, or interaction design. Not for state-logic exploration alone (use poteto-mode) or browser automation (use agent-browser).
 license: Complete terms in LICENSE.txt
 ---
 

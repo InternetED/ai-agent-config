@@ -1,6 +1,7 @@
 ---
 name: security-review
 description: Security pass over a diff or feature (auth, input, secrets). Use before a security-sensitive PR or when asked for an OWASP-oriented review; Not for general code style review.
+disable-model-invocation: true
 ---
 
 # Security Review
