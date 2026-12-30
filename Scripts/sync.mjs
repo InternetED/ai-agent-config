@@ -21,7 +21,7 @@ function fail(message) {
 function parseArguments(argv) {
   const options = {
     command: "help",
-    home: os.homedir(),
+    home: null,
     scope: null,
     project: process.cwd(),
     manifest: path.join(packageRoot, "Config", "mcp.servers.json"),
@@ -46,15 +46,19 @@ function parseArguments(argv) {
     else fail(`Unknown option: ${argument}`);
   }
 
-  if (!new Set(["help", "check", "generate", "install"]).has(options.command)) {
+  if (!new Set(["help", "check", "generate", "install", "uninstall"]).has(options.command)) {
     fail(`Unknown command: ${options.command}`);
   }
   if (options.scope !== null && !new Set(["user", "project"]).has(options.scope)) {
     fail("--scope must be user or project");
   }
-  if (options.command === "install" && options.scope === null) {
-    fail("install requires --scope user or --scope project");
+  if (["install", "uninstall"].includes(options.command) && options.scope === null) {
+    fail(`${options.command} requires --scope user or --scope project`);
   }
+  // --home isolates a run completely, so the variables of the real user do not apply.
+  options.claudeConfigDir = options.home === null && process.env.CLAUDE_CONFIG_DIR ? path.resolve(process.env.CLAUDE_CONFIG_DIR) : null;
+  options.codexHome = options.home === null && process.env.CODEX_HOME ? path.resolve(process.env.CODEX_HOME) : null;
+  options.home ??= os.homedir();
   return options;
 }
 
@@ -409,6 +413,17 @@ function copyTree(source, destination) {
   fs.cpSync(source, destination, { recursive: true, filter: () => true });
 }
 
+// Git on Windows and npm packages lose the executable bit. Tools that install
+// their dependencies beside themselves must not get those into the user's commits.
+function finishSkillFiles(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) finishSkillFiles(file);
+    else if (entry.name === "package.json") fs.writeFileSync(path.join(directory, ".gitignore"), "node_modules/\n", "utf8");
+    else if (process.platform !== "win32" && fs.readFileSync(file).subarray(0, 2).toString("latin1") === "#!") fs.chmodSync(file, 0o755);
+  }
+}
+
 // --force replaces the user's own Skill, so keep it. Moving a link keeps its target.
 function backUpSkill(destination, backup) {
   fs.mkdirSync(path.dirname(backup), { recursive: true });
@@ -438,6 +453,7 @@ function installSkill(skill, destinationRoot, skillBackupRoot, options) {
   fs.writeFileSync(path.join(destination, OWNER_FILE), `${JSON.stringify({ package: PACKAGE_ID, skill: skill.name }, null, 2)}\n`, "utf8");
   clearManagedSkill(destination);
   copyTree(skill.source, destination);
+  finishSkillFiles(destination);
 }
 
 function clearManagedSkill(destination) {
@@ -491,32 +507,49 @@ function generate(servers, options) {
   console.log(`Generated Claude and Codex MCP configurations in ${outputRoot}`);
 }
 
+// Uninstalling is installing nothing with --prune, and then forgetting the state.
+function uninstall(options) {
+  install({}, [], { ...options, prune: true, uninstall: true });
+}
+
 function install(servers, skills, options) {
   const targetRoot = options.scope === "project" ? options.project : options.home;
   const stateRoot = path.join(targetRoot, ".ai-agent-config");
   const statePath = path.join(stateRoot, "state.json");
+  if (options.uninstall && !fs.existsSync(statePath)) fail(`Nothing to uninstall: ${statePath} does not exist`);
   const previousState = fs.existsSync(statePath) ? readJson(statePath) : {};
   const previousSkillNames = previousState.skillNames ?? [];
   const previousMcpNames = previousState.mcpNames ?? [];
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
   const backupRoot = path.join(stateRoot, "backups", timestamp);
+  const project = options.scope === "project";
+  let paths = {
+    claudeSkills: path.join((!project && options.claudeConfigDir) || path.join(targetRoot, ".claude"), "skills"),
+    claudeConfig: project ? path.join(targetRoot, ".mcp.json") : path.join(options.claudeConfigDir ?? targetRoot, ".claude.json"),
+    codexConfig: path.join((!project && options.codexHome) || path.join(targetRoot, ".codex"), "config.toml"),
+  };
+  // A project's state file can come from someone else's commit, so never take paths from it.
+  const previousPaths = project ? {} : previousState.paths ?? {};
+  if (options.uninstall) paths = { ...paths, ...previousPaths };
+  for (const [name, previous] of Object.entries(previousPaths)) {
+    if (previous !== paths[name]) console.warn(`Warning: the previous installation used ${previous}, and this one uses ${paths[name]}. The old files stay there. To remove them, uninstall before you change CLAUDE_CONFIG_DIR or CODEX_HOME.`);
+  }
   const codexSkills = path.join(targetRoot, ".agents", "skills");
-  const claudeSkills = path.join(targetRoot, ".claude", "skills");
+  const { claudeSkills } = paths;
   const skillNames = skills.map((skill) => skill.name);
   const serverNames = Object.keys(servers).sort();
 
-  const codexPath = path.join(targetRoot, ".codex", "config.toml");
+  const codexPath = paths.codexConfig;
   const renderedCodex = renderCodex(servers);
   const nextCodex = (text) => {
+    if (text === null && !renderedCodex) return null;
     let { contents, attached } = takeManagedCodexBlock(text ?? "", previousMcpNames, serverNames);
     assertNoCodexCollisions(contents, serverNames);
     if (renderedCodex) contents = `${contents}${contents ? "\n\n" : ""}${START_MARKER}\n${[renderedCodex, ...attached].join("\n\n")}\n${END_MARKER}`;
     return `${contents.trimEnd()}\n`;
   };
 
-  const claudePath = options.scope === "project"
-    ? path.join(targetRoot, ".mcp.json")
-    : path.join(targetRoot, ".claude.json");
+  const claudePath = paths.claudeConfig;
   const existingClaudeText = fs.existsSync(claudePath) ? fs.readFileSync(claudePath, "utf8") : null;
   const existingServers = parseClaudeConfig(existingClaudeText, claudePath).mcpServers;
   const renderedServers = renderClaudeObject(servers).mcpServers;
@@ -533,6 +566,7 @@ function install(servers, skills, options) {
     return Boolean(previousPrints[name]?.includes(print) || nextPrints[name]?.includes(print));
   };
   const nextClaude = (text) => {
+    if (text === null && serverNames.length === 0) return null;
     const config = parseClaudeConfig(text, claudePath);
     for (const name of serverNames) {
       if (Object.hasOwn(config.mcpServers, name) && !isManaged(name, config.mcpServers[name])) {
@@ -576,6 +610,13 @@ function install(servers, skills, options) {
   ]));
   const writeState = (state) => updateFile(statePath, () => `${JSON.stringify(state, null, 2)}\n`, null, options);
 
+  // Backups and state describe this computer, so keep them out of the project's commits.
+  if (project && !options.dryRun && !options.uninstall) {
+    fs.mkdirSync(stateRoot, { recursive: true });
+    fs.writeFileSync(path.join(stateRoot, ".gitignore"), "*\n", "utf8");
+  }
+  const location = project ? {} : { targetRoot, paths };
+
   // Record everything we may own before the first change, so an interrupted
   // installation can be resumed. The final write below narrows it down again.
   if (!options.dryRun) {
@@ -583,7 +624,7 @@ function install(servers, skills, options) {
       ...previousState,
       package: PACKAGE_ID,
       scope: options.scope,
-      targetRoot,
+      ...location,
       skillNames: union(previousSkillNames, skillNames),
       mcpNames: union(previousMcpNames, serverNames),
       mcpFingerprints: mergedPrints,
@@ -597,6 +638,19 @@ function install(servers, skills, options) {
   pruneSkills(previousSkillNames, skillNames, claudeSkills, options);
   updateFile(codexPath, nextCodex, backupRoot, options);
   updateFile(claudePath, nextClaude, backupRoot, options);
+  if (options.uninstall) {
+    const kept = Object.keys(parseClaudeConfig(fs.existsSync(claudePath) ? fs.readFileSync(claudePath, "utf8") : null, claudePath).mcpServers)
+      .filter((name) => !options.dryRun && previousMcpNames.includes(name));
+    for (const name of kept) console.log(`Kept MCP server ${name} in ${claudePath}, because it was edited after installation`);
+    if (!options.dryRun) {
+      fs.rmSync(statePath, { force: true });
+      const rest = fs.readdirSync(stateRoot).filter((name) => name !== ".gitignore");
+      if (rest.length === 0) fs.rmSync(stateRoot, { recursive: true, force: true });
+      else console.log(`Kept your backups in ${stateRoot}`);
+    }
+    console.log(`${options.dryRun ? "Would uninstall" : "Uninstalled"} ${previousSkillNames.length} skill(s) and ${previousMcpNames.length} MCP server(s) at ${options.scope} scope: ${targetRoot}`);
+    return;
+  }
   // Without --prune, removed entries stay installed, so keep them on record.
   const keptSkillNames = options.prune ? [] : previousSkillNames;
   const keptMcpNames = options.prune ? [] : previousMcpNames;
@@ -604,13 +658,13 @@ function install(servers, skills, options) {
     package: PACKAGE_ID,
     version: readJson(path.join(packageRoot, "package.json")).version,
     scope: options.scope,
-    targetRoot,
+    ...location,
     installedAt: new Date().toISOString(),
     skillNames: union(keptSkillNames, skillNames),
     mcpNames: union(keptMcpNames, serverNames),
     mcpFingerprints: { ...Object.fromEntries(keptMcpNames.map((name) => [name, previousPrints[name]])), ...nextPrints },
   });
-  console.log(`Installed ${skills.length} skill(s) and ${serverNames.length} MCP server(s) at ${options.scope} scope: ${targetRoot}`);
+  console.log(`${options.dryRun ? "Would install" : "Installed"} ${skills.length} skill(s) and ${serverNames.length} MCP server(s) at ${options.scope} scope: ${targetRoot}`);
 }
 
 function showHelp() {
@@ -621,16 +675,19 @@ Usage:
   node Scripts/sync.mjs generate [--output PATH]
   node Scripts/sync.mjs install --scope user [--prune] [--force] [--dry-run]
   node Scripts/sync.mjs install --scope project [--project PATH] [--prune] [--force] [--dry-run]
+  node Scripts/sync.mjs uninstall --scope user|project [--project PATH] [--dry-run]
 
 Options:
   --home PATH      Override the user profile (primarily for testing)
-  --scope SCOPE    Required install scope: user or project
+  --scope SCOPE    Required install or uninstall scope: user or project
   --project PATH   Project root (defaults to the current directory)
   --manifest PATH  Use a different MCP manifest
   --output PATH    Choose generated-output directory
   --prune          Remove previously managed entries no longer in the source
   --force          Move colliding skill folders to .ai-agent-config/backups, then replace them
-  --dry-run        Report writes without changing files`);
+  --dry-run        Report writes without changing files
+
+User scope honors CLAUDE_CONFIG_DIR and CODEX_HOME unless --home is given.`);
 }
 
 try {
@@ -644,6 +701,7 @@ try {
     const skills = validateSkills();
     if (options.command === "check") console.log(`Valid: ${skills.length} skill(s), ${Object.keys(servers).length} enabled MCP server(s)`);
     else if (options.command === "generate") generate(servers, options);
+    else if (options.command === "uninstall") uninstall(options);
     else install(servers, skills, options);
   }
 } catch (error) {

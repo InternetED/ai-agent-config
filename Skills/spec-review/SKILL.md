@@ -1,28 +1,28 @@
 ---
-name: code-review
-description: Review a branch, pull request, or work-in-progress diff against repository standards and its originating specification.
+name: spec-review
+description: Check a branch, pull request, or uncommitted diff against the repository's written standards and the spec or request behind it. Use when the user asks whether a change follows the project's rules or delivers what was asked; Not for finding bugs.
 ---
 
-# Code Review
+# Spec Review
 
-Review the changes since a user-supplied fixed point, including uncommitted and untracked work, along two independent axes:
+Review the changes since a fixed point, including uncommitted and untracked work, along two independent axes:
 
 - **Standards:** conformity with documented repository guidance plus a Fowler smell baseline.
-- **Spec:** fidelity to the originating issue or specification.
+- **Spec:** fidelity to the originating issue, specification, or request.
 
 Run the axes as parallel sub-agents so their contexts and rankings remain independent. For a tiny diff—one or two files or only a handful of hunks—review both axes in this session instead.
 
 ## Use when / Not for
 
 - **Use when:** reviewing a branch, PR, WIP diff, or changes since a commit, branch, or tag.
-- **Not for:** unsettled pre-implementation design—use `ed-brainstorm`; breaking a change with run-proven defects—use `interrogate`; a security-only pass—use `security-pass`; only a commit message—use `ce-commit`.
+- **Not for:** finding bugs—use the client's own code review, or `interrogate` for run-proven defects; unsettled pre-implementation design—use `ed-brainstorm`; a security-only pass—use `security-pass`; only a commit message—use `ce-commit`.
 
 The Standards axis uses the smell baseline in [smells.md](smells.md). Give the Standards sub-agent the file's absolute path and tell it to read the whole file first. Paste the baseline into the prompt only when the sub-agent cannot read files.
 
 ## Process
 
-1. **Pin the fixed point.** Use exactly what the user supplied; ask if absent. Resolve it with `git rev-parse`, capture `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`), list commits with `git log <fixed-point>..HEAD --oneline`, and stop on an invalid ref or when both the diff and the untracked list are empty.
-2. **Find the spec.** Check issues that the commit messages reference, a user-supplied path, then matching files under `docs/`, `specs/`, or `.scratch/`. If none exists, ask; if the user confirms there is none, skip the Spec agent and report that.
+1. **Pin the fixed point.** Use exactly what the user supplied. If absent, use the default branch (`origin/HEAD`, else `main` or `master`), or `HEAD` when the default branch is checked out, and name the choice in the report. Resolve it with `git rev-parse`, capture `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`), list commits with `git log <fixed-point>..HEAD --oneline`, and stop on an invalid ref or when both the diff and the untracked list are empty.
+2. **Find the spec.** Check issues that the commit messages reference, a user-supplied path, then matching files under `docs/`, `specs/`, or `.scratch/`. If none exists, use what the user asked for in this conversation, quoted as the spec. If there is neither, skip the Spec axis and report "no spec".
 3. **Find standards.** Collect repository standards such as `CODING_STANDARDS.md` and `CONTRIBUTING.md`. Repository rules override smell heuristics; skip anything tooling enforces.
 4. **Review both axes.** Unless the tiny-diff exception applies, spawn both sub-agents in parallel:
    - The **Standards prompt** includes both diff commands, commit list, standards-source paths, and the absolute path of [smells.md](smells.md). Ask for file/hunk findings, cited rules, named smells with quoted hunks, and a distinction between hard repository-rule violations and heuristic smells.

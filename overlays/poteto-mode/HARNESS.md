@@ -9,7 +9,7 @@ Read [the Claude Code adapter](docs/harness/claude-code.md) and apply it with th
 - `<pstack>/skills/<name>` is `../<name>`. `<pstack>/docs` is `docs/` in this folder.
 - Commands have no `pstack:` prefix. Tell the user to type `/poteto-mode`, not `/pstack:poteto-mode`.
 - The `pstack:poteto-agent` and `pstack:comment-sicko` agent types are not registered. For `poteto-agent`, spawn `general-purpose`. For `comment-sicko`, spawn `general-purpose` too, because it deletes comments and `Explore` cannot edit. Start the brief with `Read <absolute path>/subagents/<agent>.md and follow it.`, where `<absolute path>` is this folder, and add the absolute path of `SKILL.md` for `poteto-agent`.
-- The transcript slug replaces every character that is not a letter or digit with `-`, so `D:\Unity_Projects\Animal` is `D--Unity-Projects-Animal`. Confirm the folder with `ls ~/.claude/projects` before you report that there is no history.
+- The transcript slug replaces every character that is not a letter or digit with `-`, so `C:\Work\my_app` is `C--Work-my-app`. Confirm the folder with `ls ~/.claude/projects` before you report that there is no history.
 - `AskUserQuestion` takes 1-4 questions with 2-4 options each, and `allow_multiple` is `multiSelect`. Group longer option lists, or ask in plain text.
 
 ## Codex and other clients
@@ -25,16 +25,18 @@ Read [the Claude Code adapter](docs/harness/claude-code.md) and apply it with th
 
 - The user's own instructions, `CLAUDE.md`, and `AGENTS.md` win over any pstack Skill.
 - Most playbooks end with **Opening a PR**. Push, open or merge a PR, or message anyone outside the session only when the user asked for it in this task. Otherwise stop at local commits when the user asked for commits, or at the working tree, and say so.
-- The same limit covers ticket updates and evals or other jobs that cost money, although **Autonomy** in `poteto-mode` lets them proceed without asking.
-- When the user asks for a PR, open it as a draft unless they ask for a ready one. This replaces the ready-for-review rule in `worker.md` and **Opening a PR**. Pass `--allow-draft` to `watch-pr`, which otherwise stops at a draft. GitHub refuses to merge a draft, so when the user asked for the merge, run `gh pr ready <pr>` once the PR is clear, then merge.
-- `worker.md` does not carry the three rules above, so state them in every agent kickoff: no push, PR, merge, outside message, ticket update, or paid job unless the user asked for it in this task, and PRs open as drafts.
+- The same limit covers ticket updates and evals or other jobs that cost money.
+- When the user asks for a PR, open it as a draft unless they ask for a ready one. This replaces the ready-for-review rule in **Opening a PR**. Pass `--allow-draft` to `watch-pr`, which otherwise stops at a draft. GitHub refuses to merge a draft, so when the user asked for the merge, run `gh pr ready <pr>` once the PR is clear, then merge.
+- When the user did ask for one of these, say so in the kickoff of the agent that does it. `worker.md` forbids them otherwise.
+- `watch-pr` needs [Bun](https://bun.sh) and downloads its dependencies on first use. Without Bun, poll `gh pr view <pr> --json state,isDraft,mergeable,reviewDecision` and `gh pr checks <pr>` instead. Do the same in a repository without CI: `watch-pr` treats missing checks as a failed read, retries for about 12 minutes, and exits 7.
+- `correct` asks for one commit per class. Commit only when the user asked for commits; otherwise leave the fixes in the working tree.
 - Where a playbook or Skill says to delegate, do work that takes only a handful of tool calls yourself. Delegate work that is large enough to repay a new agent's reading, splits into independent pieces, or needs a reviewer who did not write it. The same test decides whether **arena** runs in the Feature playbook.
 - Read `/tmp` as this session's scratch folder, written as an absolute path. On Windows, Git Bash and the file tools resolve `/tmp` to different folders.
 - "The **x** principle skill" is `../principle-x/SKILL.md`.
 - Skills that this package installed contain `.ai-agent-config-owner.json`, and the next installation overwrites them. When `reflect`, `correct`, or `automate-me` would edit one, propose the change for the package repository instead.
 
 - `setup-pstack` is explicit-only here, unlike upstream. The user must type it.
-- For `poteto-help`: pstack is already installed. Update it with `npx --yes --allow-git=root github:InternetED/ai-agent-config`, not `/add-plugin` or `/plugin install`. The install steps in `README.md` and `docs/guide/` are for the plugin, so do not pass them on. For a link the user can open, use `https://github.com/InternetED/ai-agent-config/blob/main/Skills/` followed by the path under the Skills folder, not the `cursor/plugins` address. `make-bot-ui` is not bundled. Custom Modes are Cursor-only, so tell the user to start each new task with `/poteto-mode`. This package also bundles Skills that the help table omits: `ed-brainstorm` (settle a vague idea), `grilling` (question a plan), `code-review` (standards and spec), `security-pass`, and `find-skills`.
+- For `poteto-help`: pstack is already installed. Update it with `npx --yes --allow-git=root github:InternetED/ai-agent-config`, not `/add-plugin` or `/plugin install`. The install steps in `README.md` and `docs/guide/` are for the plugin, so do not pass them on. For a link the user can open, use `https://github.com/InternetED/ai-agent-config/blob/main/Skills/` followed by the path under the Skills folder, not the `cursor/plugins` address. `make-bot-ui` is not bundled. Custom Modes are Cursor-only, so tell the user to start each new task with `/poteto-mode`. This package also bundles Skills that the help table omits: `ed-brainstorm` (settle a vague idea), `grilling` (question a plan), `spec-review` (standards and spec), `security-pass`, and `find-skills`.
 
 ## Names that pstack does not bundle
 

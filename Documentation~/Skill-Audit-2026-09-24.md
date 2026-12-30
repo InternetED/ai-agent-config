@@ -2,13 +2,12 @@
 
 - **Repo:** InternetED/ai-agent-config (P0 Draft on `draft/skill-p0-field-notes-align`)
 - **Inventory:** **42** skills under `Skills/`
-- **OMP:** Original audit used Grok box; this removal follow-up used OMP.
 - **Authority:**
-  1. `grokbot-field-notes` → `agents/SKILLS-AND-ROUTINES.md` (when applies / when not; inputs; steps; how checked; output; approval; no session overfit)
+  1. The maintainer's field notes on Skills (when applies / when not; inputs; steps; how checked; output; approval; no session overfit)
   2. In-repo `Skills/writing-for-agents` (description = context pointer with trigger branches; progressive disclosure; completion criteria)
   3. Maintainer rules: edit `Skills/` only; `node Scripts/sync.mjs check` + `npm test`; Draft PR not merge; no Cursor Cloud Agent; never overwrite `ed-brainstorm` via upstream updater; do not change `upstreams.lock.json`
 
-Full read-only audit source (pre-PR): see also `/workspace/ai-agent-config-skill-audit.md` on the box if present. This file is the PR-facing summary.
+This file is the summary of the full audit.
 
 ## Inventory note
 
@@ -89,7 +88,7 @@ All P2-touched skill directories are synchronized from `mattpocock-skills`. A la
 **Date:** 2026-09-24 (Asia/Taipei)
 **Branch:** `draft/skill-authority-align`
 **Base HEAD:** `3a361ee` (post #14)
-**Authorities:** `unicodef1wn/grokbot-field-notes` @ `02780c0` → `agents/SKILLS-AND-ROUTINES.md` (+ `VERIFICATION.md`); in-repo `Skills/writing-for-agents` (+ `SKILL-MECHANICS.md`); `Documentation~/Maintaining.md`; Cursor skill-authoring principles (reusable, trigger description, progressive disclosure).
+**Authorities:** the maintainer's field notes; in-repo `Skills/writing-for-agents` (+ `SKILL-MECHANICS.md`); `Documentation~/Maintaining.md`; Cursor skill-authoring principles (reusable, trigger description, progressive disclosure).
 
 ### Inventory vs checklist (gap table)
 

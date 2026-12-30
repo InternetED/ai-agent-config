@@ -1,6 +1,6 @@
 # Skill Audit — 2026-12-11 — game-development list
 
-- **Input:** `遊戲開發_Skill用途與安裝清單_338項.md` (338 Skills, 15 source projects, snapshot 2026-12-05).
+- **Input:** a list of 338 game-development Skills from 15 source projects (snapshot 2026-12-05), removed from this repository in 0.17.0.
 - **Outcome:** one new local Skill, `unity-dev` (51 Skills total). Nothing imported as an upstream source.
 - **Rule applied:** a Skill earns its always-loaded description only by carrying what a capable general agent gets wrong by default (`writing-for-agents`: hunt no-ops; `Maintaining.md`: prefer improve over invent, no mega-router).
 

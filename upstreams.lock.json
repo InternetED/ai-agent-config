@@ -146,13 +146,11 @@
       ],
       "selectionRule": "Refresh only the names in skills. New upstream Skills are never added automatically.",
       "skills": [
-        "code-review",
         "grilling",
         "writing-for-agents"
       ],
       "updatePolicy": "automatic",
       "skillPaths": {
-        "code-review": "skills/engineering/code-review",
         "grilling": "skills/productivity/grilling",
         "writing-for-agents": "skills/productivity/writing-for-agents"
       },
@@ -266,6 +264,17 @@
         "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-mobile"
       ],
       "note": "Local synthesis of the referenced Skills (Apache-2.0 and MIT). performance.md, subsystem-gotchas.md, and feel-and-playtest.md adapt gamedev-skills text; no upstream file is included whole. Never overwrite from upstream."
+    },
+    "spec-review": {
+      "repository": "https://github.com/InternetED/ai-agent-config.git",
+      "path": "Skills/spec-review",
+      "updatePolicy": "local",
+      "derivedFrom": {
+        "repository": "https://github.com/mattpocock/skills.git",
+        "path": "skills/engineering/code-review",
+        "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+        "note": "Adapted from the upstream code-review Skill, renamed because Claude Code has a built-in /code-review, and maintained here."
+      }
     }
   }
 }

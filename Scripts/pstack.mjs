@@ -35,6 +35,15 @@ export const PATCHES = [
 `, `    return "⚠️ changes requested";
   if (row.facts.mergeable === "UNKNOWN") return "⏳ computing";
 `],
+  // This package never acts outside the working copy unless the user asked for it.
+  ["skills/poteto-mode/SKILL.md", `**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+`, `**Just do it.** Use any MCP tool. Reversible work in the working copy proceeds without asking.
+
+**Only when the operator asked for it in this task:** pushing, opening or merging a PR, messaging anyone outside the session, updating tickets, and evals or other jobs that cost money.
+`],
+  ["skills/poteto-mode/worker.md", `- Open every PR ready for review, never as a draft.
+`, `- Push, open or merge a PR, message anyone outside the run, update a ticket, or start a job that costs money only when your kickoff says the operator asked for it. Open a requested PR as a draft unless the kickoff asks for a ready one.
+`],
 ];
 
 function fail(message) {

@@ -15,11 +15,12 @@ function fail(message) {
 }
 
 function parseArguments(argv) {
-  const options = { scope: null, project: process.cwd(), force: false, dryRun: false, rtk: null };
+  const options = { scope: null, project: process.cwd(), force: false, dryRun: false, rtk: null, uninstall: false };
   while (argv.length > 0) {
     const argument = argv.shift();
     if (argument === "install") continue;
-    if (argument === "--scope") options.scope = argv.shift() ?? fail("--scope requires user or project");
+    if (argument === "--uninstall") options.uninstall = true;
+    else if (argument === "--scope") options.scope = argv.shift() ?? fail("--scope requires user or project");
     else if (argument === "--project") options.project = path.resolve(argv.shift() ?? fail("--project requires a path"));
     else if (argument === "--force") options.force = true;
     else if (argument === "--dry-run") options.dryRun = true;
@@ -29,6 +30,7 @@ function parseArguments(argv) {
   }
   if (options.scope !== null && !new Set(["user", "project"]).has(options.scope)) fail("--scope must be user or project");
   if (options.rtk !== null && !["claude", "codex", "both"].includes(options.rtk)) fail("--rtk must be claude, codex, or both");
+  if (options.uninstall && options.rtk !== null) fail("--uninstall does not remove RTK; use rtk init --uninstall");
   return options;
 }
 
@@ -39,12 +41,14 @@ Usage:
   ai-agent-config
   ai-agent-config --scope user
   ai-agent-config --scope project [--project PATH]
+  ai-agent-config --uninstall [--scope SCOPE] [--project PATH]
 
 Without --scope, an interactive terminal asks where to install.
 
 Options:
   --scope SCOPE   Install for the current user or current project
   --project PATH  Project root (defaults to the current directory)
+  --uninstall     Remove what this package installed; your backups stay
   --force         Move colliding Skill directories to .ai-agent-config/backups, then replace them
   --dry-run       Preview writes without changing files
   --rtk TARGET    Opt in to RTK for claude, codex, or both (requires rtk on PATH)
@@ -54,12 +58,12 @@ Options:
 async function chooseScope(options) {
   if (options.scope) return options.scope;
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
-    fail("A non-interactive install requires --scope user or --scope project");
+    fail("A non-interactive run requires --scope user or --scope project");
   }
 
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    console.log("Where should AI Agent Config be installed?\n");
+    console.log(options.uninstall ? "Which AI Agent Config installation should be removed?\n" : "Where should AI Agent Config be installed?\n");
     console.log("  1. User     Available in every project on this computer");
     console.log(`  2. Project  Available only in ${options.project}\n`);
     const answer = (await prompt.question("Choose 1 or 2: ")).trim().toLowerCase();
@@ -86,7 +90,7 @@ if (options.rtk) {
     if (command[0] === "init" && !["--codex", "--auto-patch", "--no-trust-filters", "--dry-run"].every((flag) => check.stdout.includes(flag))) fail("Installed RTK lacks required init options; upgrade rtk-ai/rtk first.");
   }
 }
-const args = [syncScript, "install", "--scope", scope, "--prune"];
+const args = [syncScript, ...(options.uninstall ? ["uninstall"] : ["install", "--prune"]), "--scope", scope];
 if (scope === "project") args.push("--project", options.project);
 if (options.force) args.push("--force");
 if (options.dryRun) args.push("--dry-run");

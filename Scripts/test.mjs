@@ -86,7 +86,8 @@ try {
   assert.equal(projectClaude.mcpServers.local_docs.env.DOCS_TOKEN, "${DOCS_TOKEN}");
   const projectState = JSON.parse(fs.readFileSync(path.join(projectRoot, ".ai-agent-config", "state.json"), "utf8"));
   assert.equal(projectState.scope, "project");
-  assert.equal(projectState.targetRoot, projectRoot);
+  assert.equal(JSON.stringify(projectState).includes(path.basename(temporaryHome)), false, "a project state must not record a path of this computer");
+  assert.equal(fs.readFileSync(path.join(projectRoot, ".ai-agent-config", ".gitignore"), "utf8"), "*\n");
   for (const skillRoot of [path.join(projectRoot, ".agents", "skills"), path.join(projectRoot, ".claude", "skills")]) {
     for (const name of sourceSkillNames) {
       assert.equal(fs.existsSync(path.join(skillRoot, name, "SKILL.md")), true, `${name} was not installed at project scope`);
@@ -95,6 +96,7 @@ try {
 
   const cliResult = spawnSync(process.execPath, [cliScript, "--scope", "project", "--project", projectRoot, "--dry-run"], { encoding: "utf8" });
   assert.equal(cliResult.status, 0, `${cliResult.stdout}\n${cliResult.stderr}`);
+  assert.match(cliResult.stdout, /Would install \d+ skill/);
   const nonInteractiveResult = spawnSync(process.execPath, [cliScript], { encoding: "utf8" });
   assert.notEqual(nonInteractiveResult.status, 0);
   assert.match(nonInteractiveResult.stderr, /requires --scope user or --scope project/);
@@ -212,9 +214,20 @@ mcp_servers.local_docs.command = "keep-me"
   assert.equal(nonAsciiResult.status, 0, `signal ${nonAsciiResult.signal}\n${nonAsciiResult.stderr}`);
   const sourceFiles = snapshot(path.join(packageRoot, "Skills"));
   for (const client of [".agents", ".claude"]) {
-    const installed = snapshot(path.join(nonAsciiRoot, client, "skills")).filter(([file]) => path.basename(file) !== ".ai-agent-config-owner.json");
+    const installed = snapshot(path.join(nonAsciiRoot, client, "skills")).filter(([file]) => ![".ai-agent-config-owner.json", ".gitignore"].includes(path.basename(file)));
     assert.deepEqual(installed, sourceFiles, `${client} must receive every Skill file`);
   }
+
+  const scripts = path.join(nonAsciiRoot, ".claude", "skills", "poteto-mode", "scripts");
+  assert.equal(fs.readFileSync(path.join(scripts, ".gitignore"), "utf8"), "node_modules/\n");
+  if (process.platform !== "win32") {
+    assert.ok(fs.statSync(path.join(scripts, "worktree-audit.sh")).mode & 0o100, "scripts must be executable");
+    assert.equal(fs.statSync(path.join(scripts, "package.json")).mode & 0o100, 0);
+  }
+
+  const { version } = JSON.parse(fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"));
+  assert.ok(fs.readFileSync(path.join(packageRoot, "README.md"), "utf8").includes(`ai-agent-config#v${version}\n`), "README.md must pin the current version");
+  assert.match(fs.readFileSync(path.join(packageRoot, "CHANGELOG.md"), "utf8"), new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\] - \\d{4}-\\d{2}-\\d{2}$`, "m"), "CHANGELOG.md needs a dated section for the current version");
 
   for (const asset of ["Editor", ...fs.readdirSync(path.join(packageRoot, "Editor")).filter((name) => !name.endsWith(".meta")).map((name) => `Editor/${name}`)]) {
     assert.ok(fs.existsSync(path.join(packageRoot, `${asset}.meta`)), `Unity ignores ${asset} without a .meta file`);

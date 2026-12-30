@@ -27,8 +27,11 @@ qualifying repository without asking again.
 2. From that root, run:
 
    ```sh
-   npx -y @colbymchenry/codegraph@1.6.7 init --yes --local-only
+   CODEGRAPH_TELEMETRY=0 npx -y @colbymchenry/codegraph@1.6.7 init --yes --local-only
    ```
+
+   In PowerShell, run `$env:CODEGRAPH_TELEMETRY = '0'` first. The variable stops the
+   CLI from sending usage statistics, so set it for every command below too.
 
    `--local-only` keeps the whole directory out of Git. Never add `--force`; if
    CodeGraph refuses a path, leave it unindexed. For a large repository, run it

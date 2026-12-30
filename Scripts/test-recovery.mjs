@@ -198,6 +198,50 @@ try {
     assert.deepEqual(fs.readdirSync(backups), [stamp], "Skills that this package installed are not backed up again");
   }
   {
+    const f = createFixture("uninstall");
+    const cli = (args, environment = {}) => spawnSync(process.execPath, [path.join(f.packageRoot, "Scripts", "cli.mjs"), "--scope", "user", ...args], {
+      cwd: f.packageRoot, encoding: "utf8", env: { ...process.env, HOME: f.home, USERPROFILE: f.home, CLAUDE_CONFIG_DIR: "", CODEX_HOME: "", ...environment },
+    });
+    const config = path.join(f.home, ".codex", "config.toml");
+    const mine = path.join(f.skill("my-skill"), "SKILL.md");
+    fs.mkdirSync(path.dirname(config), { recursive: true });
+    fs.writeFileSync(config, 'model = "keep-me"\n');
+    fs.mkdirSync(path.dirname(mine), { recursive: true });
+    fs.writeFileSync(mine, "mine");
+    f.writeClaude({ theme: "dark", mcpServers: { mine: { command: "mine" } } });
+    f.setServers({ docs, edited: docs });
+    const nothing = cli(["--uninstall"]);
+    assert.equal(nothing.status, 1);
+    assert.match(nothing.stderr, /Nothing to uninstall/);
+    ok(cli([]));
+    const claude = f.readClaude();
+    claude.mcpServers.edited.command = "my-edit";
+    f.writeClaude(claude);
+    ok(cli(["--uninstall", "--dry-run"]));
+    assert.equal(fs.existsSync(f.skill("rtk")), true, "a preview must not remove anything");
+    const removed = cli(["--uninstall"]);
+    ok(removed);
+    assert.match(removed.stdout, /Kept MCP server edited/);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.skill("rtk"))), ["my-skill"]);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.skill("rtk", ".agents"))), []);
+    assert.equal(fs.readFileSync(config, "utf8"), 'model = "keep-me"\n');
+    assert.deepEqual(f.readClaude(), { theme: "dark", mcpServers: { mine: { command: "mine" }, edited: { type: "stdio", command: "my-edit" } } });
+    assert.equal(cli(["--uninstall"]).status, 1, "a second uninstall has nothing to do");
+
+    // The clients read these folders instead when the variables are set.
+    const [claudeDir, codexDir] = ["claude dir", "codex dir"].map((name) => path.join(f.home, name));
+    const environment = { CLAUDE_CONFIG_DIR: claudeDir, CODEX_HOME: codexDir };
+    f.setServers({ docs });
+    ok(cli([], environment));
+    assert.equal(fs.existsSync(f.skill("rtk")), false);
+    assert.equal(fs.existsSync(path.join(claudeDir, "skills", "rtk", "SKILL.md")), true);
+    assert.equal(JSON.parse(fs.readFileSync(path.join(claudeDir, ".claude.json"), "utf8")).mcpServers.docs.command, "docs-v1");
+    assert.match(fs.readFileSync(path.join(codexDir, "config.toml"), "utf8"), /mcp_servers\."docs"/);
+    ok(cli(["--uninstall"]));
+    assert.deepEqual(fs.readdirSync(path.join(claudeDir, "skills")), [], "uninstall must find the folders that were used");
+    assert.doesNotMatch(fs.readFileSync(path.join(codexDir, "config.toml"), "utf8"), /mcp_servers/);
+  }
+  {
     // Codex writes new tables before the end marker, which is the file's last comment.
     const f = createFixture("codex-tables-in-block");
     const config = path.join(f.home, ".codex", "config.toml");

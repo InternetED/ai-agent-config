@@ -61,8 +61,8 @@ per-Skill directory `skillPaths`, license/location, and `updatePolicy`:
 For original/local rewrites, record this repository, `Skills/<name>`, and
 `updatePolicy: local`. `ed-brainstorm` retains `derivedFrom` information, with
 the exact original derivation revision explicitly unknown (`commit: null`).
-`ce-commit` became local when its upstream retired it; `derivedFrom` keeps the last
-imported revision.
+`ce-commit` became local when its upstream retired it, and `spec-review` when it was
+renamed from the upstream `code-review`; `derivedFrom` keeps the last imported revision.
 `rtk` is local integration guidance; its external tool URL is a reference, not
 an imported Skill source. Local history is tracked by this repository, not a
 self-referential commit pin inside its own lock file.
@@ -201,7 +201,7 @@ Grow the skill set from **real failure modes**, not from speculative completenes
 1. **Principle, not story.** Encode the reusable rule (when / when not, verification, human gate). Leave the incident narrative out of `SKILL.md`.
 2. **Prefer improve over invent.** Patch an existing skill or overlay before adding a new skill directory.
 3. **Choose the layer:**
-   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`).
+   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`, `spec-review`).
    - Failure is about an **upstream-synced** skill that must keep the fix → edit `Skills/` **and** promote the durable files into `overlays/<skill>/` in the same change.
    - Failure is one-off / exploratory → edit `Skills/` only; accept wipe on next apply.
 4. **Validate:** `node Scripts/sync.mjs check`, `npm test` (includes quiet skill-health), and `npm run overlays` (idempotent).
@@ -343,12 +343,15 @@ Unity assets, and the installer would copy them to every client.
 
 ## Release
 
+`README.md` › Compatibility states what a major version protects. A change that breaks one
+of those promises needs a new major version and a **Breaking:** changelog entry.
+
 Update `package.json`, add a dated version section to `CHANGELOG.md`, and update
-the pinned npx example in `README.md`. Merge these changes into `main`; do not
+the pinned npx example in `README.md`; `npm test` checks that the three agree. Merge these changes into `main`; do not
 manually create a tag or GitHub Release.
 
 `.github/workflows/validate.yml` runs the existing checks, tests, and packaging
-validation. Only a successful `push` to `main` can run the release job. It uses
+validation on Linux with Node 18 to 24, and on Windows and macOS. Only a successful `push` to `main` can run the release job. It uses
 the built-in `GITHUB_TOKEN` with job-scoped `contents: write`; no npm token or
 registry publishing is involved.
 

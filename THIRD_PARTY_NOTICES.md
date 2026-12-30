@@ -16,7 +16,8 @@ this file records attribution, licensing, and local adaptation rather than dupli
 
 - Source: https://github.com/mattpocock/skills
 - Pinned commit: `upstreams.lock.json` → `sources.mattpocock-skills.commit`
-- Included: `code-review`, `grilling`, `writing-for-agents`
+- Included: `grilling`, `writing-for-agents`
+- Adapted: `spec-review`, from the upstream `code-review`; derivation commit in `localSkills.spec-review.derivedFrom`
 - License: MIT; see `Licenses/mattpocock-skills-LICENSE`
 
 ## everyinc/compound-engineering-plugin

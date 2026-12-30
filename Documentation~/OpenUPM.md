@@ -7,8 +7,9 @@ Before publishing a Unity package release:
 
 1. Push the public GitHub repository.
 2. Confirm `npm run check`, `npm test`, and `npm pack --dry-run` pass.
-3. Create a semantic-version tag matching `package.json`.
-4. Submit or update `com.interneted.ai-agent-config` on OpenUPM.
+3. Merge the version bump into `main`. GitHub Actions creates the matching tag; do not
+   create one by hand (see Release in `Maintaining.md`).
+4. Submit `com.interneted.ai-agent-config` on OpenUPM once. It picks up later tags itself.
 5. Verify installation in a clean Unity project with
    `openupm add com.interneted.ai-agent-config`.
 

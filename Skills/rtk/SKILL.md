@@ -43,11 +43,13 @@ trust custom filters, or use Skills as a substitute for executable installation.
 
 ## Scope and behavior
 
-- Project Claude setup is prompt-based (`CLAUDE.md`), not a global Bash hook.
+- RTK 0.49.0 project setup writes instructions only (`CLAUDE.md`, or `AGENTS.md` plus
+  `RTK.md`). RTK 1.x also adds hooks: `.claude/settings.local.json` for Claude,
+  `.codex/hooks.json` for Codex, and an entry in the user's global Git ignore file.
+  Preview with `--dry-run` and tell the user about every file outside the project.
 - User Claude setup registers the upstream automatic Bash hook. Built-in
   Read/Grep/Glob tools do not pass through that hook.
-- Codex initialization uses `--codex`; hook availability depends on the installed
-  RTK and Codex versions. RTK 0.49.0 uses `AGENTS.md` plus `RTK.md`, without a hook.
+- Codex initialization uses `--codex`.
 - Honor the runtime's specialized-tool requirements. RTK does not authorize
   replacing file, search, or code-intelligence tools with shell equivalents.
 - Use original commands when unfiltered output is needed; compressed output can
@@ -57,8 +59,9 @@ trust custom filters, or use Skills as a substitute for executable installation.
 ## Removal
 
 For user scope, use `rtk init --global --uninstall` for Claude or
-`rtk init --global --codex --uninstall` for Codex. RTK 0.49.0 cannot uninstall a
-project setup: remove the RTK block from the project's `CLAUDE.md`, or from
+`rtk init --global --codex --uninstall` for Codex. In a project, RTK 1.x accepts
+`rtk init --uninstall` and `rtk init --codex --uninstall`. RTK 0.49.0 cannot uninstall
+a project setup: remove the RTK block from the project's `CLAUDE.md`, or from
 `AGENTS.md` for Codex, by hand. Do not add `--global` to get past that error,
 because it removes the user-level setup instead.
 Review `rtk init --help` first: uninstall support and artifacts depend on version.

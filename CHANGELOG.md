@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-30
+
+- **Breaking:** rename `code-review` to `spec-review`, because Claude Code has a built-in `/code-review` that finds bugs. This one checks a change against the project's rules and its spec. It now compares with the default branch when you name no base, and accepts the request in the conversation as the spec.
+- Add `--uninstall`, which removes the Skills and MCP entries this package installed and keeps yours.
+- User scope follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME`. Before, the installation reported success, but the clients did not see the files.
+- `--dry-run` ends with "Would install". A project's `.ai-agent-config/` folder ignores itself in Git and no longer records an absolute path. On macOS and Linux, installed scripts are executable.
+- pstack: the rule against unasked pushes, PRs, messages, ticket updates, and paid jobs is now in `poteto-mode` and in the brief that every subagent reads, not only in the harness notes. The notes also cover `watch-pr` without Bun or without CI, and stop `correct` from committing unasked.
+- `ce-commit` checks the staged files against the group before it commits a partly staged one.
+- Turn off CodeGraph telemetry for its CLI commands, and describe the hooks that RTK 1.x adds to a project.
+- README: an English quick start, uninstall steps, what changes on disk, how Codex shows Skills, and what a major version will protect. Add `SECURITY.md`.
+- Run the tests on Windows and macOS and on Node 18 to 24.
+- Remove the 338-item list of game-development Skills. It was a reference catalog that no Skill used; the audit of 2026-12-11 keeps what was learned from it.
+
 ## [0.16.0] - 2026-12-30
 
 - Keep MCP servers that Codex added to `config.toml`. Codex writes them inside this package's managed block, and the next installation deleted them.

@@ -81,7 +81,7 @@ The trailing path list on `git commit` is load-bearing: a bare `git commit` take
 
    **Commit the index as it is** — a path list commits the whole working-tree file, so two cases need `git commit -F -` with no path list:
 
-   - **Partly staged file** (`MM` or `AM` in `git status --short`). The user chose those hunks. Unless they asked to commit everything, do not `git add` that file. The index must hold only this group: take other fully staged files out with `git restore --staged -- <file>`, commit, then `git add` them again. If another partly staged file is outside the group, stop and ask, because its hunks cannot be restored that way. Report the hunks left unstaged. Do the same when the user asked for staged changes only.
+   - **Partly staged file** (`MM` or `AM` in `git status --short`). The user chose those hunks. Unless they asked to commit everything, do not `git add` that file. The index must hold exactly this group: `git add` its other files, take other fully staged files out with `git restore --staged -- <file>`, compare `git diff --cached --stat` with the group, commit, then `git add` them again. If another partly staged file is outside the group, stop and ask, because its hunks cannot be restored that way. Report the hunks left unstaged. Do the same when the user asked for staged changes only.
    - **Merge in progress.** Git refuses a path list during a merge. Stage the resolved files by name, check that no conflict remains, and make one commit without splitting it.
 
 7. **Confirm** — `git status`; report hash(es) and subject(s). Verification = those hashes exist and `git status` is clean of the committed paths, apart from hunks left unstaged on purpose.

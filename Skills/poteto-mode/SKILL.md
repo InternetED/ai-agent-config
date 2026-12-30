@@ -75,7 +75,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
+**Just do it.** Use any MCP tool. Reversible work in the working copy proceeds without asking.
+
+**Only when the operator asked for it in this task:** pushing, opening or merging a PR, messaging anyone outside the session, updating tickets, and evals or other jobs that cost money.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

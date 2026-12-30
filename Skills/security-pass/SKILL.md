@@ -13,7 +13,7 @@ When exploring the area, read `GLOSSARY.md` and relevant ADRs if they exist.
 ## Use when / Not for
 
 - **Use when:** reviewing a diff/feature for security issues — auth, untrusted input, secrets/tokens — before opening a PR that needs a security pass, or when asked for a security/OWASP review.
-- **Not for:** general style/architecture review (`code-review`), inventing CVEs you did not look up, or claiming "secure" without walking auth and input paths in the diff.
+- **Not for:** general style/architecture review (`spec-review`), inventing CVEs you did not look up, or claiming "secure" without walking auth and input paths in the diff.
 
 ## When To Apply
 

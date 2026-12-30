@@ -6,9 +6,26 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 
 [快速上手](#快速上手) · [完整 skills 清單](#完整-skills-清單) · [Unity](#遊戲開發unity) · [Install](#install) · [Update](#update)
 
+## Quick start (English)
+
+Skills for Claude Code and Codex, built around
+[pstack](https://github.com/cursor/plugins/tree/main/pstack). The Skills are in English;
+the guide below is in Traditional Chinese.
+
+1. With Node.js 18+ and Git installed, run
+   `npx --yes --allow-git=root github:InternetED/ai-agent-config` and choose user or
+   project scope.
+2. Restart Claude Code or Codex.
+3. Start a task with `/poteto-mode <goal and how you know it is done>`. In Codex, type
+   `$poteto-mode`. It picks a workflow and runs the other Skills it needs.
+4. Not sure which Skill fits? `/poteto-help <your situation>`.
+
+Nothing is pushed, opened as a PR, or merged unless you ask. See [Install](#install) for
+what changes on disk and [Uninstall](#uninstall) for how to remove it.
+
 ## 快速上手
 
-1. **安裝**（需要 Node.js 18 以上），依提示選擇 user 或 project scope：
+1. **安裝**（需要 Node.js 18 以上和 Git），依提示選擇 user 或 project scope：
 
    ```sh
    npx --yes --allow-git=root github:InternetED/ai-agent-config
@@ -16,7 +33,8 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 
    npm 12 起預設不執行 GitHub 來源的套件，所以要加 `--allow-git=root`；它只允許你指定的這一個套件。
 
-2. **重開** Claude Code 或 Codex。
+2. **重開** Claude Code 或 Codex。安裝時也會加入 [CodeGraph](#codegraph每個專案的程式碼索引) MCP：
+   代理第一次在某個 Git 專案工作時，會替它建立只留在本機的索引。
 3. **拿一個小任務試跑**，寫下目標和完成條件：
 
    ```text
@@ -30,6 +48,8 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 ### 照情境複製
 
 把 `<…>` 換成你的內容。Codex 請把開頭的 `/` 改成 `$`。
+Codex 0.176 起預設只給模型看 skill 名稱、不看用途說明，所以在 Codex 最好直接點名；
+想恢復的話，在 `~/.codex/config.toml` 的 `[features]` 加上 `omit_skill_descriptions = false`。
 
 | 我想要… | 輸入 |
 | --- | --- |
@@ -42,7 +62,7 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 | 看懂程式 | `/how <子系統> 怎麼運作？` |
 | 知道當初為何這樣寫 | `/why <設計或數值> 為什麼是這樣？` |
 | 找出改動裡的真問題 | `/interrogate 這個分支。先不要修改。` |
-| 對照規範和規格審查 | `/code-review 這個分支` |
+| 對照規範和規格審查（不是找 bug） | `/spec-review 這個分支` |
 | 建立本地 commit | `/ce-commit` |
 | 接回之前的工作 | `/recall 我上週在 <主題> 的進度` |
 | 不知道該用哪個 | `/poteto-help <你的情況>` |
@@ -89,7 +109,7 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 | Skill | 用途 |
 | --- | --- |
 | [grilling](Skills/grilling/SKILL.md) | 持續追問計畫與假設；不寫檔、不實作 |
-| [code-review](Skills/code-review/SKILL.md) | 對照 repo 規範與原規格審查改動 |
+| [spec-review](Skills/spec-review/SKILL.md) | 對照 repo 規範與原規格審查改動；不是找 bug |
 | [ce-commit](Skills/ce-commit/SKILL.md) | 建立本地 commit；不 push、不開 PR |
 | [frontend-design](Skills/frontend-design/SKILL.md) | 網頁 UI 的視覺方向、排版與互動 |
 | [agent-browser](Skills/agent-browser/SKILL.md) | 操作網站、截圖與瀏覽器 QA；CLI 需另行安裝 |
@@ -232,7 +252,7 @@ claude plugin install agent-sprite-forge@agent-sprite-forge --scope project
 
 ## Install
 
-Run this command from any terminal with Node.js 18 or newer:
+Run this command from any terminal with Node.js 18 or newer and Git:
 
 ```sh
 npx --yes --allow-git=root github:InternetED/ai-agent-config
@@ -248,6 +268,10 @@ silently choosing for you:
 | --- | --- | --- | --- |
 | User | `~/.agents/skills`, `~/.claude/skills` | `~/.codex/config.toml` | `~/.claude.json` |
 | Project | `.agents/skills`, `.claude/skills` | `.codex/config.toml` | `.mcp.json` |
+
+User scope follows `CLAUDE_CONFIG_DIR` and `CODEX_HOME` when they are set. The installer
+also keeps its state and your backups in `.ai-agent-config/` in the same root; in a project,
+that folder ignores itself in Git. Nothing else on disk changes.
 
 For scripts or CI, choose the scope explicitly:
 
@@ -268,6 +292,31 @@ Skills with the same names, it lists them all and stops; `--force` moves yours t
 an installed Skill are overwritten by the next installation. It creates
 backups before changing MCP configuration and stores environment-variable names,
 never credentials.
+
+## Uninstall
+
+```sh
+npx --yes --allow-git=root github:InternetED/ai-agent-config --uninstall --scope user
+npx --yes --allow-git=root github:InternetED/ai-agent-config --uninstall --scope project
+```
+
+This removes the Skills and MCP entries that the package installed and leaves everything
+else, including an MCP entry you edited and the backups in `.ai-agent-config/backups/`. Add
+`--dry-run` to preview. RTK and the `.codegraph/` folders in your projects are separate:
+see [Optional RTK integration](#optional-rtk-integration), and delete `.codegraph/` yourself.
+
+## Compatibility
+
+From 1.0.0 on, these change only in a new major version:
+
+- the names of the bundled Skills, and which of them start only when you name them;
+- the installer's options and where it writes;
+- that an installation keeps your own Skills and settings;
+- that no Skill pushes, opens a PR, or merges unless you ask.
+
+The wording and steps inside a Skill, the pinned CodeGraph version, and the files under
+`Scripts/` can change in any release. An upstream Skill that is renamed or retired counts
+as a name change here too.
 
 ## Source of truth
 
@@ -315,12 +364,12 @@ npx --yes --allow-git=root github:InternetED/ai-agent-config --scope user
   缺少索引時自動執行；這是代理指引，不是強制 hook。也可以自己在專案根目錄執行：
 
   ```sh
-  npx -y @colbymchenry/codegraph@1.6.7 init --yes --local-only
+  CODEGRAPH_TELEMETRY=0 npx -y @colbymchenry/codegraph@1.6.7 init --yes --local-only
   ```
 
 - 索引只留在本機、不進 Git；MCP server 執行期間會自動同步。
-- 遙測關閉只涵蓋 MCP server；`init` 等 CLI 指令預設仍會送出匿名使用統計，
-  可設定環境變數 `CODEGRAPH_TELEMETRY=0` 全面關閉。
+- MCP server 已關閉遙測；`init` 等 CLI 指令則靠環境變數 `CODEGRAPH_TELEMETRY=0` 關閉
+  （PowerShell 先執行 `$env:CODEGRAPH_TELEMETRY = '0'`）。
 - 某專案不想使用時，在其 `CLAUDE.md`／`AGENTS.md` 寫明不要使用 CodeGraph。
 - 若曾執行 `codegraph install` 或自行加入同名 MCP，安裝會因名稱衝突而中止；
   請先移除既有的 `codegraph` MCP 設定再重試。
@@ -348,6 +397,8 @@ It does not download/upgrade RTK or trust custom filters. Restart selected agent
 With verified RTK 0.49.0, project Claude setup adds prompt instructions without a
 global hook; Codex uses `AGENTS.md` plus `RTK.md` without a hook. User Claude setup
 registers a native Bash rewrite hook and preserves unrelated settings/hooks.
+RTK 1.x adds hooks at project scope too (`.claude/settings.local.json`,
+`.codex/hooks.json`) and an entry in your global Git ignore file; preview with `--dry-run`.
 Hook behavior can change with upstream versions. Built-in Read/Grep/Glob tools
 are not routed through a Bash hook. User Claude config respects RTK's
 `CLAUDE_CONFIG_DIR` override; other locations are determined by native RTK.
@@ -357,8 +408,8 @@ returns nonzero but does not roll back an already successful package install.
 Without `--rtk`, RTK is neither checked nor initialized. Omitting the flag on a
 later install does **not** disable an existing integration. To remove a user-scope
 integration, use `rtk init --global --uninstall` (Claude) or
-`rtk init --global --codex --uninstall`. RTK 0.49.0 cannot uninstall a project setup:
-remove its block from the project's `CLAUDE.md` or `AGENTS.md` by hand.
+`rtk init --global --codex --uninstall`. In a project, RTK 1.x accepts
+`rtk init --uninstall` and `rtk init --codex --uninstall`; 0.49.0 cannot do that, so remove its block from the project's `CLAUDE.md` or `AGENTS.md` by hand.
 Unity menu and direct `sync.mjs` installs do not initialize RTK; use the CLI opt-in.
 
 ### Optional project-local SkillSpector scanner
@@ -423,7 +474,7 @@ Run the installation command again to use the current `main` branch. Pin a
 release when reproducibility matters:
 
 ```sh
-npx --yes --allow-git=root github:InternetED/ai-agent-config#v0.16.0
+npx --yes --allow-git=root github:InternetED/ai-agent-config#v0.17.0
 ```
 
 Releases are automated by GitHub Actions: after a `main` merge passes validation,
@@ -439,8 +490,8 @@ npm run upstreams
 npm run upstreams -- --apply
 ```
 
-Local Skills, such as `ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`, and
-`unity-dev`, are protected from upstream overwrites. Durable
+Local Skills, such as `ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-pass`,
+`spec-review`, and `unity-dev`, are protected from upstream overwrites. Durable
 edits to upstream-synced skills live under `overlays/` and are re-applied after
 `--apply`. Updates validate the staged result before replacing repository inputs.
 To also install, pass `--apply --install --scope user` or
