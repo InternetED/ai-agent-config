@@ -159,22 +159,6 @@
       "license": "MIT",
       "licensePath": "Licenses/mattpocock-skills-LICENSE"
     },
-    "compound-engineering-plugin": {
-      "repository": "https://github.com/everyinc/compound-engineering-plugin.git",
-      "commit": "b36a974c487bce058a2374a25a19958b21971777",
-      "paths": [
-        "skills/ce-commit"
-      ],
-      "skills": [
-        "ce-commit"
-      ],
-      "updatePolicy": "automatic",
-      "skillPaths": {
-        "ce-commit": "skills/ce-commit"
-      },
-      "license": "MIT",
-      "licensePath": "Licenses/compound-engineering-LICENSE"
-    },
     "vercel-skills": {
       "repository": "https://github.com/vercel-labs/skills.git",
       "commit": "fbf1a44bbc4ba991ba6efdba08580f82dbbb8c75",
@@ -216,6 +200,17 @@
     }
   },
   "localSkills": {
+    "ce-commit": {
+      "repository": "https://github.com/InternetED/ai-agent-config.git",
+      "path": "Skills/ce-commit",
+      "updatePolicy": "local",
+      "derivedFrom": {
+        "repository": "https://github.com/everyinc/compound-engineering-plugin.git",
+        "path": "skills/ce-commit",
+        "commit": "b36a974c487bce058a2374a25a19958b21971777",
+        "note": "Upstream retired this Skill on 2026-12-29. Adapted from the pinned revision and maintained here."
+      }
+    },
     "codegraph": {
       "repository": "https://github.com/InternetED/ai-agent-config.git",
       "path": "Skills/codegraph",

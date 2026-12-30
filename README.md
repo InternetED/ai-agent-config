@@ -55,6 +55,28 @@ can be run directly with Node.js on Windows, macOS, and Linux.
   調整各角色的模型與推理預算；Codex 不適用。
 - **pstack 原本為 Cursor 設計**：少數步驟依賴 Cursor 專屬功能，在這裡會略過並註明。
 
+### `/poteto-mode` 會自動調用哪些 skills
+
+它先依任務挑流程，步驟需要某個 skill 時再讀取，不用另外輸入：
+
+| 任務 | 流程中可能用到 |
+| --- | --- |
+| 修 bug | [why](Skills/why/SKILL.md) 查歷史；跨函式時用 [architect](Skills/architect/SKILL.md)；測試成本低時用 [tdd](Skills/tdd/SKILL.md)；需要時用 [interrogate](Skills/interrogate/SKILL.md) |
+| 做新功能 | [architect](Skills/architect/SKILL.md) 定結構；有多種合理做法時用 [arena](Skills/arena/SKILL.md)；設計有爭議時用 [interrogate](Skills/interrogate/SKILL.md) |
+| 重構 | 跨函式時用 [architect](Skills/architect/SKILL.md)；規模大時改用 [figure-it-out](Skills/figure-it-out/SKILL.md) |
+| 改善效能 | [benchmark-checklist](Skills/benchmark-checklist/SKILL.md) 檢查量測數字；跨函式時用 [architect](Skills/architect/SKILL.md) |
+| 調查問題 | 追問設計原因時用 [why](Skills/why/SKILL.md)；回覆用 [unslop](Skills/unslop/SKILL.md) |
+| 任何任務 | 寫文字用 [unslop](Skills/unslop/SKILL.md)，技術文件用 [technical-writing](Skills/technical-writing/SKILL.md)，平行分工用 [swarm](Skills/swarm/SKILL.md)，長時間工作用 [show-me-your-work](Skills/show-me-your-work/SKILL.md)，送審前用 [no-comments](Skills/no-comments/SKILL.md)，並視需要讀取 `principle-*` |
+
+以下常用 skills 不在它的流程裡，需要時請自己輸入：`/ed-brainstorm`、`/how`、`/teach`、`/sharpen`、
+`/blast-radius`、`/security-review`、`/recall`、`/reflect`、`/setup-pstack`。
+
+是否調用由模型判斷。一定要用某個 skill 時，直接寫進提示詞：
+
+```text
+/poteto-mode 新增匯出功能，完成後用 /interrogate 檢查。
+```
+
 ## 完整 skills 清單
 
 共 72 個：59 個來自 [pstack](https://github.com/cursor/plugins/tree/main/pstack)，
@@ -408,7 +430,7 @@ npm run upstreams
 npm run upstreams -- --apply
 ```
 
-Local Skills, such as `ed-brainstorm`, `manage-ai-agent-config`, `security-review`, and
+Local Skills, such as `ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-review`, and
 `unity-dev`, are protected from upstream overwrites. Durable
 edits to upstream-synced skills live under `overlays/` and are re-applied after
 `--apply`. Updates validate the staged result before replacing repository inputs.

@@ -22,8 +22,8 @@ this file records attribution, licensing, and local adaptation rather than dupli
 ## everyinc/compound-engineering-plugin
 
 - Source: https://github.com/everyinc/compound-engineering-plugin
-- Pinned commit: `upstreams.lock.json` → `sources.compound-engineering-plugin.commit`
-- Included: `ce-commit`
+- Derivation commit: `upstreams.lock.json` → `localSkills.ce-commit.derivedFrom.commit`
+- Adapted: `ce-commit`, retired upstream on 2026-12-29 and now maintained in this package
 - Derived work: `ed-brainstorm` was inspired by `ce-brainstorm`, then rewritten for this package's Matt Pocock handoff and scope.
 - License: MIT; see `Licenses/compound-engineering-LICENSE`
 

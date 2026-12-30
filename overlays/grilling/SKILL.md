@@ -43,7 +43,7 @@ Word each question so agreeing with the recommendation means answering yes (or p
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. After letter answers, stay the interviewer: recompute the frontier and continue asking — do not switch into quiz-grading, answer-sheet acknowledgement, or asking the user to supply the next questions. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
-Do not deliver an outline, plan, or implementation while significant branches remain unexplored. Switching to an outline requires a one-line reason that the frontier is empty or the remaining branches are settled. If the user says they are tired or wants to wrap up, soft-converge: prioritize high-impact unsettled branches, summarize what remains, and move toward the recap — no severity parameter, no question-count cap.
+Do not deliver an outline, plan, or implementation while significant branches remain unexplored. Switching to an outline requires a one-line reason that the frontier is empty or the remaining branches are settled. If the user says they are tired or wants to wrap up, soft-converge: prioritize high-impact unsettled branches, summarize what remains, and move toward the recap.
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, docs, web, etc.), look it up yourself, or dispatch a sub-agent when it takes a wide search; don't ask the user for anything you could look up yourself. The _decisions_ (and opinions) are the user's: put each to them and wait.
 

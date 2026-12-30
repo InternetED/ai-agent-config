@@ -24,7 +24,6 @@ function parseArguments(argv) {
     install: false,
     overlaysOnly: false,
     mattRef: "main",
-    compoundRef: "main",
     pstackRef: "main",
     scope: null,
     home: os.homedir(),
@@ -36,7 +35,6 @@ function parseArguments(argv) {
     else if (argument === "--install") options.install = true;
     else if (argument === "--overlays-only") options.overlaysOnly = true;
     else if (argument === "--matt-ref") options.mattRef = argv.shift() ?? fail("--matt-ref requires a value");
-    else if (argument === "--compound-ref") options.compoundRef = argv.shift() ?? fail("--compound-ref requires a value");
     else if (argument === "--pstack-ref") options.pstackRef = argv.shift() ?? fail("--pstack-ref requires a value");
     else if (argument === "--scope") options.scope = argv.shift() ?? fail("--scope requires user or project");
     else if (argument === "--home") options.home = path.resolve(argv.shift() ?? fail("--home requires a path"));
@@ -222,9 +220,7 @@ if (options.overlaysOnly) {
     ]);
     const protectedLocalNames = namesOwnedOutside("mattpocock-skills");
     const mattRoot = path.join(temporaryRoot, "mattpocock-skills");
-    const compoundRoot = path.join(temporaryRoot, "compound-engineering");
     const mattCommit = cloneAtRef(lock.sources["mattpocock-skills"].repository, options.mattRef, mattRoot);
-    const compoundCommit = cloneAtRef(lock.sources["compound-engineering-plugin"].repository, options.compoundRef, compoundRoot);
     const pstackRoot = path.join(temporaryRoot, "cursor-plugins");
     const pstackCommit = cloneAtRef(lock.sources.pstack.repository, options.pstackRef, pstackRoot);
 
@@ -241,10 +237,6 @@ if (options.overlaysOnly) {
       convertToPortableSkill(source);
       candidates.push({ source: "mattpocock/skills", name, path: source });
     }
-
-    const commitSource = path.join(compoundRoot, "skills", "ce-commit");
-    convertToPortableSkill(commitSource);
-    candidates.push({ source: "everyinc/compound-engineering-plugin", name: "ce-commit", path: commitSource });
 
     const pstackOutput = path.join(temporaryRoot, "pstack-skills");
     const pstackSkills = convertPstack(pstackRoot, pstackOutput, { excludedSkills: lock.sources.pstack.excludedSkills });
@@ -284,7 +276,6 @@ if (options.overlaysOnly) {
         for (const candidate of changed) copySkill(candidate.path, stagedSkillsRoot, candidate.name);
         for (const name of removed) fs.rmSync(safeSkillPath(stagedSkillsRoot, name), { recursive: true, force: true });
         fs.copyFileSync(path.join(mattRoot, "LICENSE"), path.join(stagingRoot, "Licenses", "mattpocock-skills-LICENSE"));
-        fs.copyFileSync(path.join(compoundRoot, "LICENSE"), path.join(stagingRoot, "Licenses", "compound-engineering-LICENSE"));
         fs.copyFileSync(path.join(pstackRoot, "harness", "pstack", "claude-code", "LICENSE"), path.join(stagingRoot, "Licenses", "pstack-LICENSE"));
 
         lock.updatedAt = new Date().toISOString().slice(0, 10);
@@ -293,9 +284,6 @@ if (options.overlaysOnly) {
         lock.sources["mattpocock-skills"].skillPaths = Object.fromEntries(importedDirectories.map((directory) => [
           path.basename(directory), path.relative(mattRoot, directory).split(path.sep).join("/"),
         ]));
-        lock.sources["compound-engineering-plugin"].commit = compoundCommit;
-        lock.sources["compound-engineering-plugin"].skills = ["ce-commit"];
-        lock.sources["compound-engineering-plugin"].skillPaths = { "ce-commit": "skills/ce-commit" };
         lock.sources.pstack.commit = pstackCommit;
         lock.sources.pstack.skills = pstackSkills;
         lock.sources.pstack.skillPaths = Object.fromEntries(pstackSkills.map((name) => [name, `harness/pstack/claude-code/skills/${name}`]));
@@ -307,14 +295,13 @@ if (options.overlaysOnly) {
         promoteStagedFiles(stagingRoot, [
           "Skills",
           path.join("Licenses", "mattpocock-skills-LICENSE"),
-          path.join("Licenses", "compound-engineering-LICENSE"),
           path.join("Licenses", "pstack-LICENSE"),
           "upstreams.lock.json",
         ]);
       });
 
       if (options.install) run(process.execPath, [path.join(scriptDirectory, "sync.mjs"), ...installArgs]);
-      console.log(`Updated upstream lock to mattpocock/skills@${mattCommit}, compound-engineering-plugin@${compoundCommit}, and cursor/plugins@${pstackCommit}.`);
+      console.log(`Updated upstream lock to mattpocock/skills@${mattCommit} and cursor/plugins@${pstackCommit}.`);
     }
   } catch (error) {
     console.error(`Error: ${error.message}`);

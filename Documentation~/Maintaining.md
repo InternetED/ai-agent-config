@@ -21,7 +21,7 @@ scope on a user's behalf.
 
 | Layer | What lives here | Survives `upstreams --apply`? |
 | --- | --- | --- |
-| **Upstream** | Imported Skills recorded in `sources` of `upstreams.lock.json`; `automatic` selects the three supported upstream adapters, `manual` marks standalone imports. | Automatic sources are refreshed and overlays re-apply; manual sources are unchanged. |
+| **Upstream** | Imported Skills recorded in `sources` of `upstreams.lock.json`; `automatic` selects the two supported upstream adapters, `manual` marks standalone imports. | Automatic sources are refreshed and overlays re-apply; manual sources are unchanged. |
 | **Local durable** | Original/rewritten Skills recorded in `localSkills`, including `rtk`. | Yes — edit `Skills/` directly; no overlay needed. |
 | **Overlay** | Durable local deltas on upstream-synced skills under `overlays/<skill>/`. | Yes — re-applied after every `--apply` and via `npm run overlays`. |
 
@@ -48,7 +48,7 @@ and missing or unsafe upstream paths. Upstream apply validates this in staging.
 For imported Skills, record `repository`, full 40-character `commit`, `skills`,
 per-Skill directory `skillPaths`, license/location, and `updatePolicy`:
 
-- `automatic`: currently only pstack, Matt Pocock, and compound-engineering imports.
+- `automatic`: currently only pstack and Matt Pocock imports.
   `npm run upstreams -- --apply` refreshes their commit, selection, and exact
   upstream paths from the fetched tree. Overlays re-apply afterward.
 - `manual`: Vercel and Anthropic standalone imports. They are
@@ -61,6 +61,8 @@ per-Skill directory `skillPaths`, license/location, and `updatePolicy`:
 For original/local rewrites, record this repository, `Skills/<name>`, and
 `updatePolicy: local`. `ed-brainstorm` retains `derivedFrom` information, with
 the exact original derivation revision explicitly unknown (`commit: null`).
+`ce-commit` became local when its upstream retired it; `derivedFrom` keeps the last
+imported revision.
 `rtk` is local integration guidance; its external tool URL is a reference, not
 an imported Skill source. Local history is tracked by this repository, not a
 self-referential commit pin inside its own lock file.
@@ -86,7 +88,7 @@ npm run upstreams -- --apply --install --scope project --project /path/to/projec
 
 `--home PATH` overrides the user profile for isolated testing. Missing or invalid
 install scope is rejected before fetching or updating. You may test a specific
-branch or tag with `--matt-ref <ref>`, `--compound-ref <ref>`, or `--pstack-ref <ref>`.
+branch or tag with `--matt-ref <ref>` or `--pstack-ref <ref>`.
 
 Both apply and overlays-only build a staged Skills tree and validate its overlays
 and Skill metadata before replacing repository inputs. Combined apply/install
@@ -96,7 +98,7 @@ rolls back synchronous rename failures. If a rollback step also fails, the
 `.sync-upstreams-stage-*` directory is kept and the error lists the backups to
 move back. This is not a crash-safe transaction across repository and client files.
 
-The updater owns only the Skill selections for its three automatic source adapters.
+The updater owns only the Skill selections for its two automatic source adapters.
 It rejects upstream collisions with every local Skill and other registered source
 selection. Review the resulting Git diff before release.
 
@@ -195,7 +197,7 @@ Grow the skill set from **real failure modes**, not from speculative completenes
 1. **Principle, not story.** Encode the reusable rule (when / when not, verification, human gate). Leave the incident narrative out of `SKILL.md`.
 2. **Prefer improve over invent.** Patch an existing skill or overlay before adding a new skill directory.
 3. **Choose the layer:**
-   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ed-brainstorm`, `manage-ai-agent-config`, `security-review`).
+   - Failure is about a **local-only** concern → edit `Skills/<local-skill>/` (`ce-commit`, `ed-brainstorm`, `manage-ai-agent-config`, `security-review`).
    - Failure is about an **upstream-synced** skill that must keep the fix → edit `Skills/` **and** promote the durable files into `overlays/<skill>/` in the same change.
    - Failure is one-off / exploratory → edit `Skills/` only; accept wipe on next apply.
 4. **Validate:** `node Scripts/sync.mjs check`, `npm test` (includes quiet skill-health), and `npm run overlays` (idempotent).

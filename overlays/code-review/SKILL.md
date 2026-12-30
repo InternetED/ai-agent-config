@@ -17,7 +17,7 @@ Run the axes as parallel sub-agents so their contexts and rankings remain indepe
 - **Use when:** reviewing a branch, PR, WIP diff, or changes since a commit, branch, or tag.
 - **Not for:** unsettled pre-implementation design—use `ed-brainstorm`; breaking a change with run-proven defects—use `interrogate`; a security-only pass—use `security-review`; only a commit message—use `ce-commit`.
 
-Read [smells.md](smells.md) only when preparing the Standards sub-agent prompt. **Paste its smell baseline in full into that prompt; do not replace this required step with a reference link.**
+The Standards axis uses the smell baseline in [smells.md](smells.md). Give the Standards sub-agent the file's absolute path and tell it to read the whole file first. Paste the baseline into the prompt only when the sub-agent cannot read files.
 
 ## Process
 
@@ -25,7 +25,7 @@ Read [smells.md](smells.md) only when preparing the Standards sub-agent prompt. 
 2. **Find the spec.** Check issues that the commit messages reference, a user-supplied path, then matching files under `docs/`, `specs/`, or `.scratch/`. If none exists, ask; if the user confirms there is none, skip the Spec agent and report that.
 3. **Find standards.** Collect repository standards such as `CODING_STANDARDS.md` and `CONTRIBUTING.md`. Repository rules override smell heuristics; skip anything tooling enforces.
 4. **Review both axes.** Unless the tiny-diff exception applies, spawn both sub-agents in parallel:
-   - The **Standards prompt** includes both diff commands, commit list, standards-source paths, and the complete baseline copied from [smells.md](smells.md). Ask for file/hunk findings, cited rules, named smells with quoted hunks, and a distinction between hard repository-rule violations and heuristic smells.
+   - The **Standards prompt** includes both diff commands, commit list, standards-source paths, and the absolute path of [smells.md](smells.md). Ask for file/hunk findings, cited rules, named smells with quoted hunks, and a distinction between hard repository-rule violations and heuristic smells.
    - The **Spec prompt** includes both diff commands, commit list, and spec path or contents. Ask for missing or partial requirements, unrequested behavior, and incorrectly implemented requirements, quoting the spec for each.
 5. **Aggregate without reranking.** Present the reports under `## Standards` and `## Spec`, verbatim or lightly cleaned. End with finding counts and the worst issue within each axis; never choose one winner across axes.
 
@@ -40,5 +40,5 @@ Before finishing:
 - The fixed point resolved and the reviewed changes (diff plus untracked files) were non-empty.
 - Both axes are reported, or Spec explicitly says no specification was available.
 - Parallel sub-agents were used unless the tiny-diff exception was documented.
-- The Standards prompt received repository guidance and the complete smell baseline from `smells.md`.
+- The Standards reviewer had the repository guidance and read `smells.md`.
 - Findings remain separated by axis with counts and a worst finding per axis.

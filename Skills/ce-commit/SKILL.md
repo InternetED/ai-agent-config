@@ -14,7 +14,7 @@ Create well-crafted local commit(s) from the current working tree. **No push and
 
 **Done when:** each logical change is committed with an explicit file list and a message that states the outcome, and `git status` is clean of those changes. **Stop when:** the tree is clean (nothing to commit).
 
-**Human gate:** do not push. If the change set is surprisingly large or spans unrelated concerns, pause and confirm the split with the user before committing.
+**Human gate:** do not push. When the change set spans unrelated concerns, commit each one separately and list the split in the report.
 
 ## Context
 
@@ -42,13 +42,13 @@ Treat this as a snapshot. Re-read branch and staged set immediately before commi
 
 3. **Convention** — match project commit conventions already in context; else match the recent log pattern; else conventional commits (`type(scope): description`). When using conventional commits and `fix`/`feat` both fit, default to `fix:` (remedying broken or missing behavior); reserve `feat:` for new capabilities. User override wins.
 
-4. **Logical commits** — if changed files clearly split into distinct concerns, make separate commits (file level only, 2–3 max, no `git add -p`). Unrelated concerns, or more than 3 commits, need the user's confirmation first (see Human gate). If ambiguous, one commit.
+4. **Logical commits** — if changed files clearly split into distinct concerns, make one commit per concern (file level only, no `git add -p`). If ambiguous, one commit.
 
-5. **Message** — subject is imperative and names the outcome (what is now possible or fixed), not the file list. Body only when motivation or trade-offs are not obvious from the subject. When a plan Implementation Unit ID is already in hand for this commit (conversation, caller, or the files belong to one unit), append that unit's U-ID in parentheses — `(U3)` means unit 3. Do not hunt for a plan. Omit when the commit spans units, the unit is unclear, or no plan is in hand.
+5. **Message** — subject is imperative and names the outcome (what is now possible or fixed), not the file list. Body only when motivation or trade-offs are not obvious from the subject.
 
    - Bad: `Update checkout.rb` / `Add tests and fix stuff`
    - Good: `Fix double-submit on checkout`
-   - Good: `Add per-subscription mute (U3)`
+   - Good: `Add per-subscription mute`
 
 6. **Stage and commit** — stage **named files only** (never `git add -A` or `git add .`). Honor `exclude:<paths>` when the invocation carries it: those files stay uncommitted no matter what else changed; say in the report that they were left out. Stage and commit as two calls per commit group, the full message — subject line, blank line, optional body — on stdin:
 

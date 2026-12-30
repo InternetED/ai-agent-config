@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Tighten the pstack harness notes: small work is done directly instead of delegated, ticket updates and paid jobs need a request like pushes and PRs do, PRs open as drafts, and every agent kickoff states these limits. `poteto-help` now gives this package's update command and names the bundled Skills outside pstack.
+- `ce-commit` makes one commit per concern without stopping to ask, and no longer mentions plan unit IDs. `code-review` gives its sub-agent the path of the smell baseline instead of pasting it. `writing-for-agents` states correctly that one Skill can run a user-invoked Skill by path.
+- Maintain `ce-commit` in this repository, because its upstream retired it and `npm run upstreams` failed as a result. The `--compound-ref` option is gone.
+- List in the README which Skills `/poteto-mode` runs by itself.
+
 ## [0.14.0] - 2026-12-30
 
 - Make [pstack](https://github.com/cursor/plugins/tree/main/pstack) the main engineering workflow: import 59 of its 60 Skills for Claude Code and Codex, refreshed by `npm run upstreams`. Start with `/poteto-mode`. They run only when you name them. `HARNESS.md` keeps this pack's rule that nothing is pushed, opened as a PR, or merged unless you ask.

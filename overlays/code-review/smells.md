@@ -1,6 +1,6 @@
 # Fowler smell baseline
 
-Read this file when preparing the Standards sub-agent prompt. Paste this baseline **in full** into that prompt; the sub-agent has no other access to it.
+Apply this baseline when reviewing the Standards axis.
 
 The repository overrides this baseline: suppress a smell when documented repository guidance explicitly endorses it. Every smell is a labelled heuristic and judgment call, never a hard violation. Skip issues tooling already enforces.
 

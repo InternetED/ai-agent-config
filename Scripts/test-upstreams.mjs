@@ -56,11 +56,8 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
 
   const lock = JSON.parse(fs.readFileSync(path.join(root, "upstreams.lock.json"), "utf8"));
   const mattRepository = path.join(root, "fixtures", "matt");
-  const compoundRepository = path.join(root, "fixtures", "compound");
   fs.mkdirSync(path.join(mattRepository, "skills"), { recursive: true });
-  fs.mkdirSync(path.join(compoundRepository, "skills"), { recursive: true });
   fs.writeFileSync(path.join(mattRepository, "LICENSE"), "fixture matt license\n", "utf8");
-  fs.writeFileSync(path.join(compoundRepository, "LICENSE"), "fixture compound license\n", "utf8");
 
   for (const skillName of lock.sources["mattpocock-skills"].skills) {
     fs.cpSync(path.join(root, "Skills", skillName), path.join(mattRepository, "skills", skillName), { recursive: true });
@@ -71,7 +68,6 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
     fs.mkdirSync(skillDirectory, { recursive: true });
     fs.writeFileSync(path.join(skillDirectory, "SKILL.md"), `---\nname: ${protectedCandidate}\ndescription: fixture conflict\n---\n`, "utf8");
   }
-  fs.cpSync(path.join(root, "Skills", "ce-commit"), path.join(compoundRepository, "skills", "ce-commit"), { recursive: true });
   // A small tree in the shape of cursor/plugins harness/pstack/claude-code.
   const pluginsRepository = path.join(root, "fixtures", "plugins");
   const adapter = "In Claude Code, read [the Claude Code adapter](../../docs/harness/claude-code.md) once per session before you follow this skill. It maps the Cursor names in pstack skills to Claude Code.";
@@ -95,7 +91,6 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
   }
   commitRepository(pluginsRepository);
   commitRepository(mattRepository);
-  commitRepository(compoundRepository);
 
   if (invalidOverlay) {
     const overlayDirectory = path.join(root, "overlays", "zz-invalid-overlay");
@@ -107,7 +102,7 @@ function createFixture(name, { invalidOverlay = false, invalidSkillOverlay = fal
   }
 
   const gitConfig = path.join(root, "gitconfig");
-  fs.writeFileSync(gitConfig, `[url \"${pathToFileURL(mattRepository).href}\"]\n\tinsteadOf = https://github.com/mattpocock/skills.git\n[url \"${pathToFileURL(compoundRepository).href}\"]\n\tinsteadOf = https://github.com/everyinc/compound-engineering-plugin.git\n[url \"${pathToFileURL(pluginsRepository).href}\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n`, "utf8");
+  fs.writeFileSync(gitConfig, `[url \"${pathToFileURL(mattRepository).href}\"]\n\tinsteadOf = https://github.com/mattpocock/skills.git\n[url \"${pathToFileURL(pluginsRepository).href}\"]\n\tinsteadOf = https://github.com/cursor/plugins.git\n`, "utf8");
   return {
     root,
     environment: { ...isolatedGitEnvironment, GIT_CONFIG_GLOBAL: gitConfig },
@@ -158,7 +153,7 @@ try {
   assert.match(invalidOverlaysOnlyResult.stderr, /zz-invalid-overlay/);
   assert.equal(treeDigest(path.join(invalidOverlaysOnly.root, "Skills")), overlaysBefore, "failed overlays-only preflight must not modify Skills");
 
-  for (const name of ["security-review", "grilling"]) {
+  for (const name of ["security-review", "ce-commit", "grilling"]) {
     const pstackConflict = createFixture(`pstack-conflict-${name}`, { pstackCandidate: name });
     const pstackResult = invoke(pstackConflict, ["--apply"]);
     assert.equal(pstackResult.status, 1);
