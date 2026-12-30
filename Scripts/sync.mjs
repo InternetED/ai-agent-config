@@ -200,12 +200,91 @@ function renderClaudeObject(servers) {
   return { mcpServers };
 }
 
-function removeManagedCodexBlock(contents) {
+const TOML_TOKEN = /"""(?:\\[\s\S]|(?!""")[\s\S])*"""|'''[\s\S]*?'''|"(?:\\[^\r\n]|[^"\\\r\n])*"|'[^'\r\n]*'|#[^\r\n]*|\r?\n|[A-Za-z0-9_-]+|[^\s]/g;
+
+function readTomlKey(tokens, start) {
+  const parts = [];
+  let index = start;
+  while (index < tokens.length) {
+    const token = tokens[index];
+    if (token.startsWith('"""') || token.startsWith("'''")) break;
+    if (token.startsWith('"')) {
+      const escapes = { b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", '"': '"', "\\": "\\" };
+      parts.push(token.slice(1, -1).replace(/\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|([btnfr"\\]))/g, (_, short, long, escaped) =>
+        escaped === undefined ? String.fromCodePoint(Number.parseInt(short ?? long, 16)) : escapes[escaped],
+      ));
+    } else if (token.startsWith("'")) parts.push(token.slice(1, -1));
+    else if (/^[A-Za-z0-9_-]+$/.test(token)) parts.push(token);
+    else break;
+    index += 1;
+    if (tokens[index] !== ".") break;
+    index += 1;
+  }
+  return { parts, index };
+}
+
+// Split TOML into { header, text }. Comments directly above a table go with it.
+function splitTomlTables(contents) {
+  const sections = [];
+  let sectionStart = 0;
+  let header = null;
+  let triviaStart = 0;
+  let depth = 0;
+  let atStatement = true;
+  let hasContent = false;
+  const close = (end) => {
+    const text = contents.slice(sectionStart, end).trim();
+    if (text) sections.push({ header, text });
+    sectionStart = end;
+  };
+  for (const match of contents.matchAll(TOML_TOKEN)) {
+    const token = match[0];
+    if (token === "\n" || token === "\r\n") {
+      if (depth > 0) continue;
+      if (hasContent) triviaStart = match.index + token.length;
+      hasContent = false;
+      atStatement = true;
+      continue;
+    }
+    if (token.startsWith("#")) continue;
+    if (atStatement && token === "[") {
+      close(triviaStart);
+      const tokens = contents.slice(match.index).match(/^\[\[?([^\r\n]*)/)[1].match(TOML_TOKEN) ?? [];
+      header = readTomlKey(tokens, 0).parts;
+    }
+    atStatement = false;
+    hasContent = true;
+    if (token === "[" || token === "{") depth += 1;
+    else if (token === "]" || token === "}") depth -= 1;
+  }
+  close(triviaStart);
+  header = null;
+  close(contents.length);
+  return sections;
+}
+
+// Codex writes the user's own tables inside our block, because its last comment
+// is the end of the file. Drop only what we rendered. `moved` goes outside the
+// block; `attached` extends one of our servers, so it must stay next to it.
+function takeManagedCodexBlock(contents, previousNames, serverNames) {
   const start = contents.indexOf(START_MARKER);
-  if (start < 0) return contents.trimEnd();
+  if (start < 0) return { contents: contents.trimEnd(), attached: [] };
   const end = contents.indexOf(END_MARKER, start);
   if (end < 0) fail("Codex config contains an unterminated AI Agent Config block");
-  return `${contents.slice(0, start)}${contents.slice(end + END_MARKER.length)}`.trimEnd();
+  const block = contents.slice(start + START_MARKER.length, end);
+  // We always quote the server name. Codex quotes it only when it has to.
+  const quoted = [...block.matchAll(/^\[mcp_servers\."([A-Za-z0-9_-]+)"/gm)].map((match) => match[1]);
+  const ours = new Set([...previousNames, ...quoted]);
+  const moved = [];
+  const attached = [];
+  for (const { header, text } of splitTomlTables(block)) {
+    if (header?.[0] !== "mcp_servers" || !ours.has(header[1])) moved.push(text);
+    else if (header.length > 2 && !(header.length === 3 && ["env", "env_http_headers"].includes(header[2])) && serverNames.includes(header[1])) attached.push(text);
+  }
+  const before = contents.slice(0, start);
+  const after = contents.slice(end + END_MARKER.length);
+  const outside = moved.length === 0 ? `${before}${after}` : [before.trimEnd(), ...moved, after.trimStart()].filter(Boolean).join("\n\n");
+  return { contents: outside.trimEnd(), attached };
 }
 
 // Inspect TOML declarations, not values: quoted keys and multiline strings must
@@ -213,27 +292,13 @@ function removeManagedCodexBlock(contents) {
 function assertNoCodexCollisions(contents, serverNames) {
   if (serverNames.length === 0) return;
   const names = new Set(serverNames);
-  const tokens = contents.match(/"""(?:\\[\s\S]|(?!""")[\s\S])*"""|'''[\s\S]*?'''|"(?:\\[^\r\n]|[^"\\\r\n])*"|'[^'\r\n]*'|#[^\r\n]*|\r?\n|[A-Za-z0-9_-]+|[^\s]/g) ?? [];
+  const tokens = contents.match(TOML_TOKEN) ?? [];
   let index = 0;
   let table = [];
   const key = () => {
-    const parts = [];
-    while (index < tokens.length) {
-      const token = tokens[index];
-      if (token.startsWith('"""') || token.startsWith("'''")) break;
-      if (token.startsWith('"')) {
-        const escapes = { b: "\b", t: "\t", n: "\n", f: "\f", r: "\r", '"': '"', "\\": "\\" };
-        parts.push(token.slice(1, -1).replace(/\\(?:u([0-9A-Fa-f]{4})|U([0-9A-Fa-f]{8})|([btnfr"\\]))/g, (_, short, long, escaped) =>
-          escaped === undefined ? String.fromCodePoint(Number.parseInt(short ?? long, 16)) : escapes[escaped],
-        ));
-      } else if (token.startsWith("'")) parts.push(token.slice(1, -1));
-      else if (/^[A-Za-z0-9_-]+$/.test(token)) parts.push(token);
-      else break;
-      index += 1;
-      if (tokens[index] !== ".") break;
-      index += 1;
-    }
-    return parts;
+    const result = readTomlKey(tokens, index);
+    index = result.index;
+    return result.parts;
   };
   const check = (parts) => {
     if (parts[0] === "mcp_servers" && names.has(parts[1])) {
@@ -332,28 +397,47 @@ function isRealDirectory(target) {
   return fs.lstatSync(target, { throwIfNoEntry: false })?.isDirectory() ?? false;
 }
 
-function validateSkillDestination(skill, destinationRoot, options) {
-  const destination = path.join(destinationRoot, skill.name);
-  assertDirectChild(destinationRoot, destination);
-  if (!fs.existsSync(destination) || fs.existsSync(path.join(destination, OWNER_FILE)) || options.force) return;
-  // An interruption around the marker's own creation or removal leaves this.
-  if (isRealDirectory(destination) && fs.readdirSync(destination).length === 0) return;
-  fail(`Skill destination already exists and is not managed: ${destination}. Use --force to replace it.`);
+function isUnmanagedSkill(destination) {
+  if (!fs.lstatSync(destination, { throwIfNoEntry: false }) || fs.existsSync(path.join(destination, OWNER_FILE))) return false;
+  // An interruption around the marker's own creation or removal leaves an empty directory.
+  return !(isRealDirectory(destination) && fs.readdirSync(destination).length === 0);
+}
+
+// A filter keeps Node on its JavaScript copy. The native copy in Node 22 crashes
+// or silently skips files on Windows when the path has non-ASCII characters.
+function copyTree(source, destination) {
+  fs.cpSync(source, destination, { recursive: true, filter: () => true });
+}
+
+// --force replaces the user's own Skill, so keep it. Moving a link keeps its target.
+function backUpSkill(destination, backup) {
+  fs.mkdirSync(path.dirname(backup), { recursive: true });
+  try {
+    fs.renameSync(destination, backup);
+  } catch (error) {
+    if (error.code !== "EXDEV") throw error;
+    if (isRealDirectory(destination)) copyTree(destination, backup);
+    fs.rmSync(destination, { recursive: true, force: true });
+  }
+  console.log(`Moved your existing ${destination} to ${backup}`);
 }
 
 // The marker is written before any content and removed after all of it, so an
 // interrupted copy or removal is still recognized as ours by the next run.
-function installSkill(skill, destinationRoot, options) {
+function installSkill(skill, destinationRoot, skillBackupRoot, options) {
   const destination = path.join(destinationRoot, skill.name);
+  const unmanaged = isUnmanagedSkill(destination);
   if (options.dryRun) {
+    if (unmanaged) console.log(`[dry-run] move ${destination} -> ${path.join(skillBackupRoot, skill.name)}`);
     console.log(`[dry-run] install skill ${skill.name} -> ${destination}`);
     return;
   }
+  if (unmanaged) backUpSkill(destination, path.join(skillBackupRoot, skill.name));
   if (!isRealDirectory(destination)) fs.rmSync(destination, { force: true });
   fs.mkdirSync(destination, { recursive: true });
   fs.writeFileSync(path.join(destination, OWNER_FILE), `${JSON.stringify({ package: PACKAGE_ID, skill: skill.name }, null, 2)}\n`, "utf8");
   clearManagedSkill(destination);
-  fs.cpSync(skill.source, destination, { recursive: true });
+  copyTree(skill.source, destination);
 }
 
 function clearManagedSkill(destination) {
@@ -424,9 +508,9 @@ function install(servers, skills, options) {
   const codexPath = path.join(targetRoot, ".codex", "config.toml");
   const renderedCodex = renderCodex(servers);
   const nextCodex = (text) => {
-    let contents = removeManagedCodexBlock(text ?? "");
+    let { contents, attached } = takeManagedCodexBlock(text ?? "", previousMcpNames, serverNames);
     assertNoCodexCollisions(contents, serverNames);
-    if (renderedCodex) contents = `${contents}${contents ? "\n\n" : ""}${START_MARKER}\n${renderedCodex}\n${END_MARKER}`;
+    if (renderedCodex) contents = `${contents}${contents ? "\n\n" : ""}${START_MARKER}\n${[renderedCodex, ...attached].join("\n\n")}\n${END_MARKER}`;
     return `${contents.trimEnd()}\n`;
   };
 
@@ -469,13 +553,21 @@ function install(servers, skills, options) {
   // Validate every destination before copying, pruning, backing up, or writing.
   nextCodex(fs.existsSync(codexPath) ? fs.readFileSync(codexPath, "utf8") : null);
   nextClaude(existingClaudeText);
+  const collisions = [];
   for (const destinationRoot of [codexSkills, claudeSkills]) {
-    for (const skill of skills) validateSkillDestination(skill, destinationRoot, options);
+    for (const skill of skills) {
+      const destination = path.join(destinationRoot, skill.name);
+      assertDirectChild(destinationRoot, destination);
+      if (isUnmanagedSkill(destination)) collisions.push(destination);
+    }
     if (options.prune) {
       for (const name of previousSkillNames.filter((item) => !skillNames.includes(item))) {
         assertDirectChild(destinationRoot, path.join(destinationRoot, name));
       }
     }
+  }
+  if (collisions.length > 0 && !options.force) {
+    fail(`These Skills already exist and were not installed by this package:\n${collisions.map((item) => `  ${item}`).join("\n")}\nRename or remove them, or use --force to move them to ${path.join(stateRoot, "backups")} and install this package's versions.`);
   }
 
   const union = (left, right) => [...new Set([...left, ...right])].sort();
@@ -498,8 +590,8 @@ function install(servers, skills, options) {
     });
   }
   for (const skill of skills) {
-    installSkill(skill, codexSkills, options);
-    installSkill(skill, claudeSkills, options);
+    installSkill(skill, codexSkills, path.join(backupRoot, "skills", "agents"), options);
+    installSkill(skill, claudeSkills, path.join(backupRoot, "skills", "claude"), options);
   }
   pruneSkills(previousSkillNames, skillNames, codexSkills, options);
   pruneSkills(previousSkillNames, skillNames, claudeSkills, options);
@@ -537,7 +629,7 @@ Options:
   --manifest PATH  Use a different MCP manifest
   --output PATH    Choose generated-output directory
   --prune          Remove previously managed entries no longer in the source
-  --force          Replace colliding skill folders not owned by this package
+  --force          Move colliding skill folders to .ai-agent-config/backups, then replace them
   --dry-run        Report writes without changing files`);
 }
 

@@ -7,6 +7,8 @@ hidden: true
 
 # agent-browser
 
+> Local modification by AI Agent Config: new routing description; the "Why agent-browser" section is removed.
+
 Fast browser automation CLI for AI agents. Chrome/Chromium via CDP with accessibility-tree snapshots and compact `@eN` element refs.
 
 Install: `npm i -g agent-browser`, then `agent-browser install`

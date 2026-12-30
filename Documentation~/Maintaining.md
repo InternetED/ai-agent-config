@@ -292,7 +292,10 @@ Add one entry to `Config/mcp.servers.json`. Use `stdio` for a local process and
 `enabled`, when present, must be a JSON boolean; use `false`, not `"false"`.
 Installation rejects names already present outside the managed Codex block or
 absent from Claude managed-name state. `--force` only replaces unmanaged Skill
-directories, not MCP servers. Rename or explicitly remove a conflicting MCP
+directories, not MCP servers, and moves them to `.ai-agent-config/backups/` first.
+Codex writes new tables inside our block, because the end marker is the last comment in
+the file. The installer therefore removes only the tables it rendered and moves the rest
+out; keep that behavior when changing the block format. Rename or explicitly remove a conflicting MCP
 entry before retrying. A Codex inline `mcp_servers = { ... }` namespace cannot be
 extended by generated tables; convert it to `[mcp_servers.NAME]` tables first.
 An installed Claude MCP entry is recognized by content; if it was edited, rename or
@@ -331,6 +334,12 @@ installation. If a local installation is requested, use
 
 The upstream regression tests require Git on PATH and use isolated local Git
 repositories and URL rewrites; they do not fetch from the network.
+
+## Unity package files
+
+Unity ignores package files that have no `.meta` file, so every file in `Editor/` needs
+one, and `npm test` checks this. Do not add `.meta` files elsewhere: the Skills are not
+Unity assets, and the installer would copy them to every client.
 
 ## Release
 

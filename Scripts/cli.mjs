@@ -45,7 +45,7 @@ Without --scope, an interactive terminal asks where to install.
 Options:
   --scope SCOPE   Install for the current user or current project
   --project PATH  Project root (defaults to the current directory)
-  --force         Replace colliding unmanaged Skill directories
+  --force         Move colliding Skill directories to .ai-agent-config/backups, then replace them
   --dry-run       Preview writes without changing files
   --rtk TARGET    Opt in to RTK for claude, codex, or both (requires rtk on PATH)
                  Project: instructions; user Claude: automatic Bash hook`);

@@ -1,5 +1,7 @@
 # Feel, prototypes, playtests
 
+> Adapted from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Changed by AI Agent Config: condensed, rewritten, and extended for Unity.
+
 Pick the section that matches the question: how an action feels, whether a verb is worth keeping, or whether players can get through a level and repeat the core loop. Turn what they *did* into a decision or an issue.
 
 ## Game feel (juice)

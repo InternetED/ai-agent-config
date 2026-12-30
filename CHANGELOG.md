@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-30
+
+- Keep MCP servers that Codex added to `config.toml`. Codex writes them inside this package's managed block, and the next installation deleted them.
+- `--force` moves your own Skills with the same names to `.ai-agent-config/backups/` instead of deleting them, and the collision error lists every one, not only the first.
+- Fix installation on Windows with Node 22 when the path has non-ASCII characters. It crashed, or reported success after copying only some of the files.
+- Add `--allow-git=root` to the install commands, because npm 12 refuses packages from Git without it.
+- Fix the Unity menu, which never appeared: the Editor script had no `.meta` files and did not compile.
+- Worktree cleanup recognizes a worktree in recent sessions whatever character follows its path, and holds locked worktrees. Both cases could be marked `safe`.
+- Add the upstream NOTICE and change notices for the Apache-2.0 material in `unity-dev` and `agent-browser`.
+
 ## [0.15.0] - 2026-12-30
 
 - Worktree cleanup no longer treats new, untracked files as disposable. The audit holds them, reads Claude Code and Codex sessions as well as Cursor's, handles paths with spaces, works without `jq`, and no longer counts a PR closed without merging as safe.

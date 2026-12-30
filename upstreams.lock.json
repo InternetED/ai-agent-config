@@ -265,7 +265,7 @@
         "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-ui",
         "https://github.com/scenario-labs/skills/tree/208936255772598e9e64f83a5f6873ea882c474f/skills/game-engines/unity/scenario-unity-mobile"
       ],
-      "note": "Locally written synthesis of selected ideas from the referenced Skills (Apache-2.0 and MIT); no upstream files are copied. Never overwrite from upstream."
+      "note": "Local synthesis of the referenced Skills (Apache-2.0 and MIT). performance.md, subsystem-gotchas.md, and feel-and-playtest.md adapt gamedev-skills text; no upstream file is included whole. Never overwrite from upstream."
     }
   }
 }

@@ -176,6 +176,53 @@ try {
     ok(f.install(["--force"]));
     assert.deepEqual(fs.readdirSync(linked), ["mine.txt"], "replacing a link must not touch its target");
   }
+  {
+    const f = createFixture("force-keeps-user-skills");
+    const mine = [[".agents", "agents"], [".claude", "claude"]].flatMap(([client, backup]) => ["grilling", "rtk"].map((skill) => ({ target: f.skill(skill, client), backup, skill })));
+    for (const { target, backup, skill } of mine) {
+      fs.mkdirSync(target, { recursive: true });
+      fs.writeFileSync(path.join(target, "SKILL.md"), `my ${backup} ${skill}`);
+    }
+    const rejected = f.install();
+    assert.equal(rejected.status, 1);
+    for (const { target } of mine) assert.ok(rejected.stderr.includes(target), `the error must list ${target}`);
+    ok(f.install(["--force"]));
+    const backups = path.join(f.home, ".ai-agent-config", "backups");
+    const [stamp, ...others] = fs.readdirSync(backups);
+    assert.deepEqual(others, []);
+    for (const { target, backup, skill } of mine) {
+      assert.equal(fs.readFileSync(path.join(backups, stamp, "skills", backup, skill, "SKILL.md"), "utf8"), `my ${backup} ${skill}`);
+      assert.equal(fs.readFileSync(path.join(target, "SKILL.md"), "utf8"), fs.readFileSync(path.join(f.packageRoot, "Skills", skill, "SKILL.md"), "utf8"));
+    }
+    ok(f.install(["--force"]));
+    assert.deepEqual(fs.readdirSync(backups), [stamp], "Skills that this package installed are not backed up again");
+  }
+  {
+    // Codex writes new tables before the end marker, which is the file's last comment.
+    const f = createFixture("codex-tables-in-block");
+    const config = path.join(f.home, ".codex", "config.toml");
+    const read = () => fs.readFileSync(config, "utf8");
+    f.setServers({ docs: { ...docs, env: { MODE: "a" } }, old: docs });
+    ok(f.install());
+    const added = [
+      '[mcp_servers.mine]\ncommand = "mine"\nargs = [\n  "[mcp_servers.docs]",\n]',
+      '[mcp_servers.mine.env]\nTOKEN = """\n[mcp_servers."docs"]\n"""',
+      '# my project\n[projects."/work"]\ntrust_level = "trusted"',
+    ];
+    const tool = '[mcp_servers."docs".tools.search]\napproval_mode = "approve"';
+    const end = "# <<< com.interneted.ai-agent-config:mcp";
+    fs.writeFileSync(config, read().replace(end, `\n${[...added, tool, tool.replace("docs", "old")].join("\n\n")}\n${end}`));
+    f.setServers({ docs: { ...docs, command: "docs-v2", env: { MODE: "b" } } });
+    ok(f.install());
+    const next = read();
+    const blockStart = next.indexOf("# >>> com.interneted.ai-agent-config:mcp");
+    for (const table of added) assert.ok(next.slice(0, blockStart).includes(table), `lost or left in the block: ${table}`);
+    assert.ok(next.slice(blockStart).includes(tool), "a setting for our server must stay with it");
+    assert.doesNotMatch(next, /docs-v1|MODE = "a"|"old"/);
+    assert.equal(next.match(/^\[mcp_servers\."docs"\]$/gm).length, 2, "one table, and one line of the user's string");
+    ok(f.install());
+    assert.equal(read(), next, "a repeated installation must not change the file");
+  }
   for (const hook of ["promote-fails", "promote-and-rollback-fail"]) {
     const f = createFixture(hook);
     for (const entry of ["Licenses", "overlays", "Skills", "upstreams.lock.json"]) {

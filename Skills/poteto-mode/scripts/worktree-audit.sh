@@ -12,9 +12,9 @@
 #   merge into; pass -b when they differ.
 #
 # Buckets: hold-wip (tracked edits), hold-untracked (new files git does not
-# have), hold-open-pr, verify-recent-chat, safe, review. LAST_CHAT covers the
-# last 5 days of Claude Code, Codex, and Cursor sessions on this machine. When
-# no session folder exists, nothing is marked safe.
+# have), hold-open-pr, hold-locked (git worktree lock), verify-recent-chat, safe,
+# review. LAST_CHAT covers the last 5 days of Claude Code, Codex, and Cursor
+# sessions on this machine. When no session folder exists, nothing is marked safe.
 set -u
 
 base=""
@@ -89,27 +89,31 @@ else
 	echo "warn: no Claude Code, Codex, or Cursor session folder found; nothing is marked safe" >&2
 fi
 
-# Print the ways a transcript can spell a worktree path. A separator or quote
-# follows, so glint-482 does not match glint-482-r37. Windows paths also appear
-# as C:\\Users\\x (JSON) and /c/Users/x (Git Bash).
-path_patterns() {
-	printf '%s/\n%s"\n%s'"'"'\n' "$1" "$1" "$1"
-	case "$1" in [A-Za-z]:/*)
-		local rest="${1#?:}" json drive
-		json=$(printf '%s' "$rest" | sed 's#/#\\\\#g')
-		for drive in $(printf '%s' "${1%%:*}" | tr 'A-Z' 'a-z') $(printf '%s' "${1%%:*}" | tr 'a-z' 'A-Z'); do
-			printf '%s\\\n%s"\n' "$drive:$json" "$drive:$json"
-			printf '%s/\n%s"\n%s'"'"'\n' "$drive:$rest" "$drive:$rest" "$drive:$rest"
-			printf '%s/\n%s"\n%s'"'"'\n' "/$drive$rest" "/$drive$rest" "/$drive$rest"
-		done ;;
+# Print one extended regular expression for every way a transcript can spell a
+# worktree path: C:/x, C:\x, C:\\x and deeper JSON escaping, and /c/x (Git Bash).
+# Anything but a name character may follow, so glint-482 matches in `cd glint-482;`
+# but not in glint-482-r37.
+path_pattern() {
+	local text="$1" prefix=""
+	case "$text" in [A-Za-z]:/*)
+		prefix="[$(printf '%s' "${text%%:*}" | tr 'A-Z' 'a-z')$(printf '%s' "${text%%:*}" | tr 'a-z' 'A-Z')]:?"
+		text="${text#?:}" ;;
 	esac
+	text=$(printf '%s' "$text" | sed 's/[][\\.*^$+?(){}|]/\\&/g')
+	[ -n "$prefix" ] && text=$(printf '%s' "$text" | sed 's#/#[\\\\/]+#g')
+	printf '%s([^A-Za-z0-9_-]|$)\n' "$prefix$text"
 }
 now=$(date +%s)
 
 echo "# base: $base"
 printf "SIZE\tAGE\tMERGED\tDIRTY\tREMOTE\tPR\tLAST_CHAT\tBUCKET\tWORKTREE\n"
 
-git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
+# One "locked<TAB>path" or "-<TAB>path" line per worktree.
+git worktree list --porcelain | awk '
+	/^worktree / { if (path != "") print state "\t" path; path = substr($0, 10); state = "-" }
+	/^locked( |$)/ { state = "locked" }
+	END { if (path != "") print state "\t" path }
+' | while IFS=$'\t' read -r state wt; do
 	[ "$wt" = "$main_wt" ] && continue
 
 	size=$(du -sh "$wt" 2>/dev/null | awk '{print $1}')
@@ -142,10 +146,9 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 	# Most recent chat whose transcript names a path in this worktree.
 	last="-"; last_ts=0; scan=ok
 	if [ -s "$chats" ]; then
-		path_patterns "$wt" > "$tmp/patterns"
-		# No -i: the grep in Git for Windows aborts on -i with several patterns.
+		path_pattern "$wt" > "$tmp/patterns"
 		# xargs exits 124 or higher when grep crashed, so the scan proves nothing.
-		LC_ALL=C xargs -0 grep -lF -f "$tmp/patterns" < "$chats" > "$tmp/hits" 2>/dev/null
+		LC_ALL=C xargs -0 grep -lE -f "$tmp/patterns" < "$chats" > "$tmp/hits" 2>/dev/null
 		[ $? -ge 124 ] && scan=failed
 		f=$([ -s "$tmp/hits" ] && tr '\n' '\0' < "$tmp/hits" | xargs -0 stat "${stat_fmt[@]}" 2>/dev/null | sort -rn | head -1)
 		if [ -n "$f" ]; then last_ts=$(echo "$f" | awk '{print $1}')
@@ -160,6 +163,8 @@ git worktree list --porcelain | sed -n 's/^worktree //p' | while read -r wt; do
 			else case "$merged $pr" in YES*|*/merged) bucket=safe ;; *) bucket=review ;; esac; fi ;;
 		esac ;;
 	esac
+	# Someone locked it on purpose, and `git worktree remove --force` still refuses.
+	if [ "$state" = locked ]; then case "$bucket" in hold-*) ;; *) bucket=hold-locked ;; esac; fi
 
 	printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" \
 		"$size" "$age" "$merged" "$dirty" "$remote" "$pr" "$last" "$bucket" "$wt"

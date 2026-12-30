@@ -40,7 +40,7 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - Source: https://github.com/vercel-labs/agent-browser
 - Pinned commit: `upstreams.lock.json` → `sources.agent-browser.commit`
 - Included: `skills/agent-browser/SKILL.md`
-- Local adaptation: routing description via `overlays/agent-browser/frontmatter.yaml`; the "Why agent-browser" section removed from the body
+- Local adaptation: routing description via `overlays/agent-browser/frontmatter.yaml`; the "Why agent-browser" section removed from the body; the Skill carries a local-change notice
 - License: Apache-2.0; see `Licenses/agent-browser-LICENSE`
 
 ## anthropics/skills
@@ -52,17 +52,36 @@ this file records attribution, licensing, and local adaptation rather than dupli
 - License: Apache-2.0; retain the original `LICENSE.txt` in each included Skill directory
 - Excluded: proprietary document-format Skills; no document-format code/assets or upstream bundled media/font dependencies are redistributed
 
-## Ideas adapted into `unity-dev`
+## Work adapted into `unity-dev`
 
-`Skills/unity-dev` is locally written. It synthesizes guidance from the projects
-below; no upstream files, code samples, or scripts are redistributed. Reference
+`Skills/unity-dev` is maintained locally and adapts guidance from the projects
+below. No upstream file or script is included whole. Reference
 revisions live in `upstreams.lock.json` → `localSkills.unity-dev.references`.
 
 - gamedev-skills/awesome-gamedev-agent-skills — Unity, game-feel, performance,
   save-system, and prototype Skills; Apache-2.0
   (https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10/LICENSE).
   Changes: condensed into gotcha lists and a verification ladder, re-targeted to
-  the Unity CLI and pipeline MCP, non-Unity engines removed.
+  the Unity CLI and pipeline MCP, non-Unity engines removed. The adapted files are
+  `references/performance.md`, `references/subsystem-gotchas.md`, and
+  `references/feel-and-playtest.md`; each carries a change notice. The Apache-2.0
+  text is in `Licenses/awesome-gamedev-agent-skills-LICENSE`. Upstream NOTICE:
+
+  > awesome-gamedev-agent-skills
+  > Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors
+  >
+  > This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+  >
+  > All skills in this repository are original works. They were authored from primary
+  > documentation (engine and framework docs, language references, and platform
+  > specifications). Third-party sources and other skill collections were studied for
+  > general patterns only; no text or code was copied from them.
+  >
+  > Game engine, framework, and platform names referenced in this repository
+  > (including but not limited to Godot, Unity, Unreal Engine, Phaser, PixiJS,
+  > three.js, Babylon.js, Bevy, GameMaker, LÖVE, and MonoGame) are trademarks of
+  > their respective owners and are used for identification and descriptive purposes
+  > only. Their use does not imply any affiliation with or endorsement by those owners.
 - CoplayDev/unity-mcp — `unity-mcp-skill` compile-then-console and screenshot
   verification practice; MIT.
 - Donchitos/Claude-Code-Game-Studios — `playtest-report` structure; MIT.

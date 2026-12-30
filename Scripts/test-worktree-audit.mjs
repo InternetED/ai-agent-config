@@ -55,12 +55,15 @@ try {
   git("add", ".");
   git("commit", "--quiet", "-m", "fixture");
   const worktree = (name) => path.join(root, name);
-  for (const name of ["clean", "new-file", "edited", "in-use", "in-use-2", "open-pr", "closed-pr", "merged-pr"]) {
+  for (const name of ["clean", "new-file", "edited", "in-use", "in-use-2", "open-pr", "closed-pr", "merged-pr", "locked", "locked-edited"]) {
     git("worktree", "add", "--quiet", "-b", name, worktree(name));
   }
   git("worktree", "add", "--quiet", "-b", "spaced", worktree("with space"));
   fs.writeFileSync(path.join(worktree("new-file"), "NewFeature.cs"), "class NewFeature {}\n");
   fs.writeFileSync(path.join(worktree("edited"), "file.txt"), "two\n");
+  fs.writeFileSync(path.join(worktree("locked-edited"), "file.txt"), "two\n");
+  git("worktree", "lock", worktree("locked"));
+  git("worktree", "lock", "--reason", "on a USB drive", worktree("locked-edited"));
   for (const name of ["closed-pr", "merged-pr"]) {
     run("git", ["-C", worktree(name), "commit", "--quiet", "--allow-empty", "-m", "work"]);
   }
@@ -84,6 +87,8 @@ try {
     "closed-pr": "review",
     "merged-pr": "safe",
     "with space": "safe",
+    "locked": "hold-locked",
+    "locked-edited": "hold-wip",
   });
   assert.equal(rows.get("new-file").dirty, "untracked:1");
 
@@ -91,6 +96,24 @@ try {
   fs.mkdirSync(claude, { recursive: true });
   fs.writeFileSync(path.join(claude, "session.jsonl"), `${JSON.stringify({ cwd: worktree("with space") })}\n`);
   assert.equal(audit().rows.get("with space").bucket, "verify-recent-chat");
+
+  // A path in a command can be followed by anything, and Codex nests JSON in JSON.
+  // One worktree per spelling, so that a single audit checks them all.
+  const spellings = [" && ls", "; ls", ")", "`", "\\n", "\n", "", ".", ",", "，"].map((next) => (target) => JSON.stringify({ cmd: `cd ${target}${next}` }));
+  spellings.push((target) => JSON.stringify({ arguments: JSON.stringify({ workdir: target }) }), (target) => `cd ${target}`);
+  if (process.platform === "win32") {
+    const posix = (target) => target.replaceAll("\\", "/");
+    spellings.push((target) => `cd ${posix(target)} && ls`, (target) => `cd /${target[0].toLowerCase()}${posix(target).slice(2)} && ls`);
+  }
+  const lines = spellings.map((spell, index) => {
+    git("worktree", "add", "--quiet", "-b", `spelling-${index}`, worktree(`spelling-${index}`));
+    return spell(worktree(`spelling-${index}`));
+  });
+  fs.writeFileSync(path.join(sessions, "rollout-1.jsonl"), `${[...lines, `cd ${worktree("in-use-2")} && ls`].join("\n")}\n`);
+  const spelled = audit().rows;
+  for (const [index, line] of lines.entries()) assert.equal(spelled.get(`spelling-${index}`).bucket, "verify-recent-chat", line);
+  assert.equal(spelled.get("in-use-2").bucket, "verify-recent-chat");
+  assert.equal(spelled.get("in-use").bucket, "safe", "a longer name must not match");
   console.log("Worktree audit tests passed.");
 } finally {
   fs.rmSync(root, { recursive: true, force: true });

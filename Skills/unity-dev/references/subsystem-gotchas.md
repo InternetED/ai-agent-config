@@ -1,5 +1,7 @@
 # Unity subsystem gotchas
 
+> Adapted from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Changed by AI Agent Config: condensed, rewritten, and extended for Unity.
+
 Symptom → cause → fix, one subsystem per heading. Read only the heading the change touches. Version-specific lines name their version; check the project's Editor version before applying them.
 
 ## Lifecycle, coroutines, async

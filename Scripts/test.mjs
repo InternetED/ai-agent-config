@@ -204,6 +204,24 @@ mcp_servers.local_docs.command = "keep-me"
   assert.equal(fs.existsSync(path.join(optionalRoot, "AGENTS.md")), false);
   assert.equal(fs.existsSync(path.join(optionalRoot, "RTK.md")), false);
   const packageRoot = path.dirname(scriptDirectory);
+
+  // Node 22 on Windows crashed or skipped files when a path was not ASCII.
+  const nonAsciiRoot = path.join(temporaryHome, "José 王小明");
+  fs.mkdirSync(nonAsciiRoot);
+  const nonAsciiResult = spawnSync(process.execPath, [syncScript, "install", "--scope", "project", "--project", nonAsciiRoot, "--manifest", manifestPath], { encoding: "utf8" });
+  assert.equal(nonAsciiResult.status, 0, `signal ${nonAsciiResult.signal}\n${nonAsciiResult.stderr}`);
+  const sourceFiles = snapshot(path.join(packageRoot, "Skills"));
+  for (const client of [".agents", ".claude"]) {
+    const installed = snapshot(path.join(nonAsciiRoot, client, "skills")).filter(([file]) => path.basename(file) !== ".ai-agent-config-owner.json");
+    assert.deepEqual(installed, sourceFiles, `${client} must receive every Skill file`);
+  }
+
+  for (const asset of ["Editor", ...fs.readdirSync(path.join(packageRoot, "Editor")).filter((name) => !name.endsWith(".meta")).map((name) => `Editor/${name}`)]) {
+    assert.ok(fs.existsSync(path.join(packageRoot, `${asset}.meta`)), `Unity ignores ${asset} without a .meta file`);
+  }
+  for (const file of ["README.md", "Skills/poteto-mode/HARNESS.md"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(packageRoot, file), "utf8"), /npx --yes github:/, `${file}: npm 12 needs --allow-git=root`);
+  }
   const codegraphVersions = ["Config/mcp.servers.json", "Skills/codegraph/SKILL.md", "README.md"].flatMap((file) => {
     const pins = [...fs.readFileSync(path.join(packageRoot, file), "utf8").matchAll(/@colbymchenry\/codegraph@(\d+\.\d+\.\d+)/g)].map((match) => match[1]);
     assert.ok(pins.length > 0, `${file} must pin a CodeGraph version`);

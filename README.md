@@ -11,8 +11,10 @@ can be run directly with Node.js on Windows, macOS, and Linux.
 1. **安裝**（需要 Node.js 18 以上），依提示選擇 user 或 project scope：
 
    ```sh
-   npx --yes github:InternetED/ai-agent-config
+   npx --yes --allow-git=root github:InternetED/ai-agent-config
    ```
+
+   npm 12 起預設不執行 GitHub 來源的套件，所以要加 `--allow-git=root`；它只允許你指定的這一個套件。
 
 2. **重開** Claude Code 或 Codex。
 3. **拿一個小任務試跑**，寫下目標和完成條件：
@@ -233,8 +235,11 @@ claude plugin install agent-sprite-forge@agent-sprite-forge --scope project
 Run this command from any terminal with Node.js 18 or newer:
 
 ```sh
-npx --yes github:InternetED/ai-agent-config
+npx --yes --allow-git=root github:InternetED/ai-agent-config
 ```
+
+npm 12 refuses packages from Git unless you pass `--allow-git=root`, which allows only
+the package named in the command. Older npm versions accept the option too.
 
 Like the `skills` installer, this asks where the files should live instead of
 silently choosing for you:
@@ -247,8 +252,8 @@ silently choosing for you:
 For scripts or CI, choose the scope explicitly:
 
 ```sh
-npx --yes github:InternetED/ai-agent-config --scope user
-npx --yes github:InternetED/ai-agent-config --scope project
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope user
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope project
 ```
 
 Project scope defaults to the current directory. Use `--project PATH` to target
@@ -257,7 +262,10 @@ detect new Skills immediately.
 
 The installer copies managed Skills and merges managed MCP entries without
 replacing unrelated settings. It rejects unmanaged MCP name collisions and
-validates configuration and Skill destinations before writing. It creates
+validates configuration and Skill destinations before writing. If you already have
+Skills with the same names, it lists them all and stops; `--force` moves yours to
+`.ai-agent-config/backups/` and installs this package's versions. Edits made inside
+an installed Skill are overwritten by the next installation. It creates
 backups before changing MCP configuration and stores environment-variable names,
 never credentials.
 
@@ -299,7 +307,7 @@ MCP server（固定版本、server 關閉遙測）與 `codegraph` Skill。要涵
 請用 user scope 安裝一次：
 
 ```sh
-npx --yes github:InternetED/ai-agent-config --scope user
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope user
 ```
 
 - **每台電腦一次**：上述安裝，之後重啟 Claude Code／Codex。
@@ -326,11 +334,11 @@ separately, then choose the agent and scope:
 
 ```sh
 # Preview first
-npx --yes github:InternetED/ai-agent-config --scope project --rtk both --dry-run
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope project --rtk both --dry-run
 # Enable for this project
-npx --yes github:InternetED/ai-agent-config --scope project --rtk both
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope project --rtk both
 # Automatic Claude Code Bash integration across projects
-npx --yes github:InternetED/ai-agent-config --scope user --rtk claude
+npx --yes --allow-git=root github:InternetED/ai-agent-config --scope user --rtk claude
 ```
 
 Use `--rtk codex` for Codex alone. The installer checks the binary and required
@@ -415,7 +423,7 @@ Run the installation command again to use the current `main` branch. Pin a
 release when reproducibility matters:
 
 ```sh
-npx --yes github:InternetED/ai-agent-config#v0.15.0
+npx --yes --allow-git=root github:InternetED/ai-agent-config#v0.16.0
 ```
 
 Releases are automated by GitHub Actions: after a `main` merge passes validation,
@@ -449,7 +457,9 @@ Tools > AI Agent Config > Install > User Scope
 Tools > AI Agent Config > Install > Project Scope
 ```
 
-Unity never selects or installs a scope automatically. See
+Unity never selects or installs a scope automatically. On import, Unity logs that the
+Skill and document files have no `.meta` file and are ignored. That is expected: only
+`Editor/` is a Unity asset, and the menu reads the rest from disk. See
 [Documentation~/OpenUPM.md](Documentation~/OpenUPM.md) for publishing details.
 
 ## Maintain the repository

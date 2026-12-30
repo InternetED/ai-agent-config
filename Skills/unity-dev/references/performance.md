@@ -1,5 +1,7 @@
 # Performance: measure, then fix one thing
 
+> Adapted from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache-2.0). Changed by AI Agent Config: condensed, rewritten, and extended for Unity.
+
 The loop is **budget → measure → find the one bottleneck → fix it → re-measure → report numbers.** Nothing changes until a capture says where the frame goes.
 
 ## Loop
