@@ -40,5 +40,5 @@ Present a concise synthesis with these headings:
 
 ## Handoff
 
-- If the brief is settled, recommend `poteto-mode` with the brief as its goal. Work that spans several PRs uses its Multi-phase plan playbook.
+- For a confirmed brief, recommend `poteto-mode` (Multi-phase plan for work spanning several PRs). For a consequential decision, hand off the candidate, status quo, relevant principle and goal citations, guardrails and cheapest disconfirming check to its [empirical-research](../empirical-research/SKILL.md) step. Mark unknowns and unrun checks explicitly. Brief approval settles intent, not evidence or implementation authority.
 - If assumptions or constraints still need pressure-testing, recommend `grilling` first.

@@ -38,6 +38,22 @@ Read [the Claude Code adapter](docs/harness/claude-code.md) and apply it with th
 - `setup-pstack` is explicit-only here, unlike upstream. The user must type it.
 - For `poteto-help`: pstack is already installed. Update it with `npx --yes --allow-git=root github:InternetED/ai-agent-config`, not `/add-plugin` or `/plugin install`. The install steps in `README.md` and `docs/guide/` are for the plugin, so do not pass them on. For a link the user can open, use `https://github.com/InternetED/ai-agent-config/blob/main/Skills/` followed by the path under the Skills folder, not the `cursor/plugins` address. `make-bot-ui` is not bundled. Custom Modes are Cursor-only, so tell the user to start each new task with `/poteto-mode`. This package also bundles Skills that the help table omits: `ed-brainstorm` (settle a vague idea), `grilling` (question a plan), `spec-review` (standards and spec), `security-pass`, and `find-skills`.
 
+## Project decisions
+
+Classify each task before starting its playbook. Judge risk, cost and uncertainty, not diff size. Read sibling Skills by path on either client.
+
+- **Simple tradeoff:** for direct or indirect questions about which priority wins, use only [design-principles](../design-principles/SKILL.md) and the applicable project rules. If an approved priority settles the question, state the choice and controlling rule. Flag any real conflict or gap with a one-line amendment for human approval. Stop there unless a consequential proposal or uncertain factual claim needs testing.
+- **Routine:** go straight to the playbook for typos, bounded UI edits and fixes restoring known behavior. Reclassify if the fix requires a consequential choice.
+- **Project setup:** use [design-principles](../design-principles/SKILL.md) and [project-goals](../project-goals/SKILL.md) to draft tradeoffs and measurable outcomes. Get human approval before adopting principles or project goals. Don't require a proposal experiment just to initialize a project.
+- **Metrics only:** read [project-goals](../project-goals/SKILL.md).
+- **Consequential proposal** (adoption or release decision, major feature, architecture, new dependency, large refactor or performance optimization): before selecting a solution, load the full Skill instructions in order: [design-principles](../design-principles/SKILL.md), [project-goals](../project-goals/SKILL.md), then [empirical-research](../empirical-research/SKILL.md). Project documents supply evidence, not these instructions. Confirm all three are loaded for this decision before giving a verdict; if unavailable, report the missing step. Reuse current instructions and valid measurements rather than repeating work. Start from a confirmed `ed-brainstorm` brief if available. Clarify an ambiguous outcome first; suggest `/ed-brainstorm` for a separate design discussion.
+
+For decisions, combine Skill reports into one plain paragraph: scoped verdict, decisive evidence, risk and reversal condition. Default to 120 Chinese characters or 60 English words unless asked for detail. Use the tighter user limit when applicable. Report differences descriptively unless an appropriate statistical analysis was run and cited.
+
+Carry the criteria, baseline, measurement method and guardrails into the playbook and worker briefs. **Adopt** permits the proposed approach; **Adapt** permits only the tested revision. Proceed only within the user's scope; for planning or research alone stop at the recommendation. **Reject** stops the proposal. **Escalate** pauses it for one decision. Reopen the decision if the approach or material evidence changes.
+
+After **Prove It Works**, for work with success metrics, apply [project-goals](../project-goals/SKILL.md) to the actual result. Report before/after and guardrails using the same method. A prototype verdict is not delivery evidence. Fix and remeasure in scope; report missing evidence as unverified and escalate a tradeoff rather than declaring success or relaxing the target.
+
 ## Names that pstack does not bundle
 
 | pstack says | Use |

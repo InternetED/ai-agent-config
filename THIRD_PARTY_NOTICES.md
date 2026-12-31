@@ -90,6 +90,21 @@ revisions live in `upstreams.lock.json` → `localSkills.unity-dev.references`.
   findings on UI scaling, layering, fonts, atlases, and safe areas; MIT. Changes: condensed
   into symptom-to-fix gotchas; its toolkit, platformer, and pixel-art guidance are not used.
 
+## frankchu91/elemental-agent-skills
+
+- Source: https://github.com/frankchu91/elemental-agent-skills
+- Skills: `design-principles` and `project-goals`, pinned in `upstreams.lock.json`
+- Each includes its template and a copy of upstream `tools/elemental.py` under `scripts/`.
+- License: MIT; see `Licenses/elemental-agent-skills-LICENSE`
+- Copyright (c) 2026 Haobing Chu
+
+## DannyMac180/skills
+
+- Source: https://github.com/DannyMac180/skills/tree/main/empirical-research
+- Skill: `empirical-research`, pinned in `upstreams.lock.json`
+- License: MIT; see `Licenses/DannyMac180-skills-LICENSE`
+- Copyright (c) 2026 Dan McAteer
+
 ## Optional external plugin: 0x0funky/agent-sprite-forge
 
 - Source: https://github.com/0x0funky/agent-sprite-forge

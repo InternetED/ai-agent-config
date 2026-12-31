@@ -69,13 +69,29 @@ Codex 0.176 起預設只給模型看 skill 名稱、不看用途說明，所以�
 
 ### 先知道這四件事
 
-- **多數 skills 要點名**：72 個裡只有 8 個會自動啟動，其餘要輸入名稱。
+- **多數 skills 要點名**：75 個裡有 11 個允許自動啟動，其餘需點名或由流程讀取。
   換新任務時，請重新輸入 `/poteto-mode`。
 - **不會自行推送**：你沒有在該任務中要求，就不會 push、開 PR 或合併。這是本庫加在
   [HARNESS.md](Skills/poteto-mode/HARNESS.md) 的規則，與 pstack 上游不同。
 - **會多用 token**：pstack 會啟動多個代理。Claude Code 可以執行一次 `/setup-pstack`，
   調整各角色的模型與推理預算；Codex 不適用。
 - **pstack 原本為 Cursor 設計**：少數步驟依賴 Cursor 專屬功能，在這裡會略過並註明。
+
+### 重大決策：先驗證方案，再驗收成果
+
+`/poteto-mode` 仍是入口。新專案先用 `design-principles` 釐清衝突時如何取捨，用 `project-goals` 定義指標、基準、目標、不能退步的條件與量測方法。原則和專案目標由你核准，各專案分別維護 `PRINCIPLES.md` 和 `GOALS.md`（根目錄或 `docs/`），不用在技能庫複製一份。
+
+重大功能、架構選型、新依賴、大型重構與效能優化，先用 `empirical-research` 比較現況與候選方案，做小型驗證並嘗試推翻結論。採用原案或已驗證的修正版才進入獲授權的實作；否決就停，關鍵取捨無法判定才問你。一般修錯和小改動直接走原流程。
+
+單純詢問優先順序時，只套用 `design-principles`。若原則衝突，提出一句修訂建議交你核准。重大決策預設簡報裁決、證據、風險與翻案條件；沒有實際統計檢驗時只報觀察值，不宣稱差異顯著或兩者等效。
+
+```text
+/poteto-mode 評估是否加入每日任務。對照專案原則、留存目標與玩家負擔，先不要實作。
+```
+
+實作後仍須驗證成品，以相同方法比較前後數據與限制條件。缺少證據就標示未驗證。研究結論預設留在回覆，只有獲授權且值得保留的決策才寫入 `docs/research/`。
+
+**實測觸發率**（選用，會消耗兩個 CLI 的額度）：將 [elemental-agent-skills](https://github.com/frankchu91/elemental-agent-skills) 檢出至 `upstreams.lock.json` 指定版本，登入 Claude Code 與 Codex 後執行 `node Scripts/test-triggers.mjs <該儲存庫路徑>`。每個客戶端各跑 9 個唯讀工作階段，使用暫存專案，不安裝到使用者環境。分開計算入口命中、三技能載入和小任務誤觸發；不是回答品質評分，也不隨 `npm test` 執行。
 
 ### `/poteto-mode` 會自動調用哪些 skills
 
@@ -101,13 +117,16 @@ Codex 0.176 起預設只給模型看 skill 名稱、不看用途說明，所以�
 
 ## 完整 skills 清單
 
-共 72 個：59 個來自 [pstack](https://github.com/cursor/plugins/tree/main/pstack)，
-13 個補足它沒有的部分。不必背，需要時再查。名稱連結到各自的完整規則。
+共 75 個：59 個來自 [pstack](https://github.com/cursor/plugins/tree/main/pstack)，
+16 個補足它沒有的部分。不必背，需要時再查。名稱連結到各自的完整規則。
 
-### 自動啟動（8 個）
+### 允許自動啟動（11 個）
 
 | Skill | 用途 |
 | --- | --- |
+| [design-principles](Skills/design-principles/SKILL.md) | 建立與套用專案取捨原則 |
+| [project-goals](Skills/project-goals/SKILL.md) | 定義專案與子系統目標，量測成果與限制條件 |
+| [empirical-research](Skills/empirical-research/SKILL.md) | 正式實作前以證據驗證方案、挑戰結論 |
 | [grilling](Skills/grilling/SKILL.md) | 持續追問計畫與假設；不寫檔、不實作 |
 | [spec-review](Skills/spec-review/SKILL.md) | 對照 repo 規範與原規格審查改動；不是找 bug |
 | [ce-commit](Skills/ce-commit/SKILL.md) | 建立本地 commit；不 push、不開 PR |
@@ -324,12 +343,12 @@ as a name change here too.
 - `Config/mcp.servers.json` contains vendor-neutral MCP definitions.
 - `Scripts/sync.mjs` validates, generates, and installs both client formats.
 
-The package includes 72 Skills: the pstack engineering workflow, a few review,
+The package includes 75 Skills: the pstack engineering workflow, project decision, review,
 browser, and writing Skills, Unity game development (`unity-dev`), per-project
 CodeGraph indexing (`codegraph`), and optional RTK integration guidance.
 It does not use a Codex plugin manifest or plugin installation lifecycle.
 
-All 72 Skills have provenance in `upstreams.lock.json`: source repository, exact
+All 75 Skills have provenance in `upstreams.lock.json`: source repository, exact
 upstream directory and commit for imports, or local origin for original Skills.
 Update policy distinguishes automatic refresh, manual reconciliation, and local
 maintenance. `npm run skill-health` enforces complete, unique source coverage.
